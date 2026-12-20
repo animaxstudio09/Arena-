@@ -207,11 +207,27 @@ body.auth-on #app{padding-bottom:0;max-width:none}
 .podium .c .tkv{font-size:12px;color:var(--mut)}
 .podium .c.f .tkv{color:#14b8a6;font-weight:600}
 .rank{padding:3px 14px;border-radius:999px;font-weight:800;font-size:12px;color:#fff}
-.lbrw{margin:0 16px 14px;border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,#2b2260 0%,#5b3fd1 55%,#f5b81c 140%);color:#fff;box-shadow:0 8px 22px rgba(91,63,209,.28);text-align:center}
-.lbrw b{display:block;font-size:16px;font-weight:800}
-.lbrw small{display:block;margin-top:4px;font-size:12.5px;opacity:.92}
-.lbrw .cd{display:inline-block;margin-top:8px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700}
-.podium .c{position:relative}
+.lbx-strip{margin:0 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:14px;background:linear-gradient(135deg,#1c1850,#3a2a8c);color:#ffe9a8;font-size:12px;font-weight:700;box-shadow:0 6px 16px rgba(40,30,110,.22)}
+.lbx-strip>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbx-strip .t{flex:none;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;color:#fff;font-size:11px}
+.lbx-pod{margin:0 16px 18px;border-radius:26px;padding:34px 12px 0;background:radial-gradient(120% 90% at 50% 0%,#4a35b8 0%,#241c63 55%,#171345 100%);box-shadow:0 14px 30px rgba(36,28,99,.35);display:flex;align-items:flex-end;justify-content:center;gap:8px;overflow:hidden}
+.lbx-col{flex:1;min-width:0;max-width:33%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
+.lbx-col.empty{opacity:.35}
+.lbx-av{position:relative;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--rc),#fff7 60%,var(--rc))}
+.lbx-av img,.lbx-av .ph{display:block;border-radius:50%;border:2px solid #1d1850}
+.lbx-av .av{display:flex;border:2px solid #1d1850}
+.lbx-av .ph{background:#2d2670}
+.lbx-crown{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:20px;line-height:1}
+.lbx-rw{position:absolute;top:-5px;right:-14px;background:#ffd45a;color:#3a2600;font-weight:800;font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;border:1.5px solid #1d1850;white-space:nowrap}
+.lbx-nm{margin-top:8px;font-weight:800;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbx-v{font-size:12px;color:#ffd45a;font-weight:700;margin:2px 0 8px}
+.lbx-ped{width:100%;border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-weight:900;font-size:22px;color:rgba(255,255,255,.95);background:linear-gradient(180deg,var(--rc),rgba(255,255,255,.05))}
+.lbx-list{margin:0 16px;display:flex;flex-direction:column;gap:10px}
+.lbx-row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 10px rgba(60,50,140,.08);border:1px solid #ece9fa}
+.lbx-row .r{width:30px;text-align:center;font-weight:800;color:#6d4fd8;font-size:14px}
+.lbx-row .n{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbx-row .v{font-weight:800;color:#a8740a;background:#fff3d0;border-radius:999px;padding:4px 11px;font-size:13px}
+.lbx-row.me{border-color:#f5b81c;background:linear-gradient(90deg,#fff8e6,#fff)}
 .lbclaim{margin:0 16px 14px;border-radius:18px;padding:14px 16px;text-align:center;color:#3a2400;background:linear-gradient(135deg,#ffe27a,#f5b81c 60%,#f08a24);box-shadow:0 8px 22px rgba(240,138,36,.35);border:1.5px solid #fff}
 .lbclaim b{display:block;font-size:16px;font-weight:800}
 .lbclaim small{display:block;margin:4px 0 8px;font-size:13px;font-weight:600}
@@ -220,8 +236,6 @@ body.auth-on #app{padding-bottom:0;max-width:none}
 .lbclaim button:disabled{opacity:.6}
 .lbclaim.done{background:#e3f6f1;color:#0b6b58;box-shadow:none;border:1.5px solid #b7e8dc;font-weight:700;font-size:14px}
 .lbclaim.exp{background:#eceef6;color:#6b6f8c;box-shadow:none;border:1.5px solid #d6d9ea;font-weight:700;font-size:14px}
-.rwd{position:absolute;top:-16px;right:-10px;z-index:2;background:linear-gradient(135deg,#ffd75e,#f08a24);color:#4a2a00;font-weight:800;font-size:11.5px;line-height:1;padding:6px 9px;border-radius:12px 12px 12px 2px;border:1.5px solid #fff;box-shadow:0 4px 10px rgba(240,138,36,.45);white-space:nowrap;transform:rotate(8deg)}
-.podium .c.f .rwd{top:-18px;right:-14px;font-size:12.5px;padding:7px 11px}
 .medal{border-radius:50%;background:#fff;border:1.5px solid #e4e6f0;display:flex;align-items:center;justify-content:center}
 .lrow{display:flex;align-items:center;gap:14px;background:#e9ebf5;border-radius:18px;padding:11px 16px}
 .lrow .r{color:#5457c9;font-weight:800;width:32px}
@@ -1085,7 +1099,7 @@ async function lbEnsureRound() {
   let snap = await getDoc(rref);
   if (!snap.exists()) {
     if (Date.now() > claimUntil) return null;
-    const ps = await getDocs(query(collection(db, "profiles"), orderBy("totalWon", "desc"), limit(3)));
+    const ps = await getDocs(query(collection(db, "profiles"), where("totalWon", ">", 0), orderBy("totalWon", "desc"), limit(3)));
     const slot = (i) => { const d = ps.docs[i], amt = c.amounts[i] || 0, won = d ? Number(d.data().totalWon) || 0 : 0; return d && amt > 0 && won > 0 ? { uid: d.id, username: d.data().username || "", amount: amt, won } : { uid: "", username: "", amount: 0, won: 0 }; };
     try { await runTransaction(db, async (t) => { if ((await t.get(rref)).exists()) return; t.set(rref, { round: k, endAt: new Date(endAt), claimUntil: new Date(claimUntil), w1: slot(0), w2: slot(1), w3: slot(2), createdAt: serverTimestamp() }); }); } catch (e) { console.warn("lbRound", e); }
     snap = await getDoc(rref); if (!snap.exists()) return null;
@@ -1142,15 +1156,20 @@ acts.lbclaim = async (v, el) => {
 
 function leaderboard() {
   view.innerHTML = head("Leaderboard") + `<div class="lbslot" style="margin-top:4px"></div><div id="lb"><div class="loader">Loading…</div></div>`; lbShow();
-  getDocs(query(collection(db, "profiles"), orderBy("totalWon", "desc"), limit(100))).then((s) => {
+  getDocs(query(collection(db, "profiles"), where("totalWon", ">", 0), orderBy("totalWon", "desc"), limit(100))).then((s) => {
     const a = s.docs.map((d) => ({ id: d.id, ...d.data() })), el = $("#lb"); if (!el) return;
-    if (!a.length) return (el.innerHTML = `<div class="empty">No players yet</div>`);
-    const RC = { 1: "#f5b81c", 2: "#a3a8b8", 3: "#d9822b" };
+    if (!a.length) return (el.innerHTML = `<div class="empty">No winners yet.<br>Play a match and win to appear here.</div>`);
+    const bd = (n) => "৳" + Math.round(Number(n || 0) * 100) / 100;
     const RW = S.set.lbReward || {}, rwOn = RW.enabled === true, rwAmt = (r) => Number((RW.amounts || [])[r - 1]) || 0, wk = RW.weeks === 2 ? 2 : 1;
-    const pod = (p, r) => p ? `<div class="c ${r === 1 ? "f" : ""}">${rwOn && rwAmt(r) > 0 ? `<span class="rwd">🎁 +${rwAmt(r)} TK</span>` : ""}<span class="rank" style="background:${RC[r]}">#${r}</span><span class="medal" style="width:${r === 1 ? 84 : 70}px;height:${r === 1 ? 84 : 70}px">${medal(r)}</span><b>${esc(p.username)}</b><span class="tkv">${tk(p.totalWon)}</span></div>` : `<div class="c"></div>`;
-    const cyc = () => { const ms = wk * 7 * 864e5, st0 = Number(RW.start) || 0; if (!st0) return ""; let n = st0 + ms; if (Date.now() >= n) n = st0 + ms * (Math.floor((Date.now() - st0) / ms) + 1); const d = n - Date.now(), dd = Math.floor(d / 864e5), hh = Math.floor(d % 864e5 / 36e5), mm = Math.floor(d % 36e5 / 6e4); return `<span class="cd">⏳ Next rewards in ${dd}d ${hh}h ${mm}m</span>`; };
-    const banner = rwOn && [1, 2, 3].some(rwAmt) ? `<div class="lbrw"><b>🏆 Top 3 Rewards</b><small>Stay in the Top 3 and win real money every ${wk === 1 ? "week" : "2 weeks"}!</small><small>🥇 ${rwAmt(1)} TK &nbsp;•&nbsp; 🥈 ${rwAmt(2)} TK &nbsp;•&nbsp; 🥉 ${rwAmt(3)} TK</small>${cyc()}</div>` : "";
-    el.innerHTML = banner + `<div class="card podium">${pod(a[1], 2)}${pod(a[0], 1)}${pod(a[2], 3)}</div><div class="list" style="gap:12px">${a.slice(3).map((p, i) => `<div class="lrow ${p.id === S.u.uid ? "me" : ""}"><span class="r">#${i + 4}</span>${avatarOf(p, 46)}<span class="n">${esc(p.username)}</span><span class="v">${tk(p.totalWon)}</span></div>`).join("")}</div>`;
+    const RC = { 1: "#f5b81c", 2: "#b9bfd3", 3: "#d9822b" }, PH = { 1: 74, 2: 56, 3: 44 };
+    const col = (p, r) => {
+      const sz = r === 1 ? 68 : 56;
+      if (!p) return `<div class="lbx-col empty" style="--rc:${RC[r]}"><div class="lbx-av"><span class="ph" style="width:${sz}px;height:${sz}px"></span></div><div class="lbx-nm">—</div><div class="lbx-v">&nbsp;</div><div class="lbx-ped" style="height:${PH[r]}px">${r}</div></div>`;
+      return `<div class="lbx-col" style="--rc:${RC[r]}"><div class="lbx-av">${r === 1 ? `<span class="lbx-crown">👑</span>` : ""}${avatarOf(p, sz)}${rwOn && rwAmt(r) > 0 ? `<span class="lbx-rw">+${bd(rwAmt(r))}</span>` : ""}</div><div class="lbx-nm">${esc(p.username)}</div><div class="lbx-v">${bd(p.totalWon)}</div><div class="lbx-ped" style="height:${PH[r]}px">${r}</div></div>`;
+    };
+    const left = () => { const ms = wk * 7 * 864e5, st0 = Number(RW.start) || 0; if (!st0) return ""; let n = st0 + ms; if (Date.now() >= n) n = st0 + ms * (Math.floor((Date.now() - st0) / ms) + 1); const d = n - Date.now(); return `<span class="t">⏳ ${Math.floor(d / 864e5)}d ${Math.floor(d % 864e5 / 36e5)}h</span>`; };
+    const strip = rwOn && [1, 2, 3].some(rwAmt) ? `<div class="lbx-strip"><span>🏆 ${wk === 1 ? "Weekly" : "2-week"} rewards ${bd(rwAmt(1))} · ${bd(rwAmt(2))} · ${bd(rwAmt(3))}</span>${left()}</div>` : "";
+    el.innerHTML = strip + `<div class="lbx-pod">${col(a[1], 2)}${col(a[0], 1)}${col(a[2], 3)}</div><div class="lbx-list">${a.slice(3).map((p, i) => `<div class="lbx-row ${p.id === S.u.uid ? "me" : ""}"><span class="r">${i + 4}</span>${avatarOf(p, 40)}<span class="n">${esc(p.username)}</span><span class="v">${bd(p.totalWon)}</span></div>`).join("")}</div>`;
   }).catch((e) => toast(errMsg(e), "err"));
 }
 
