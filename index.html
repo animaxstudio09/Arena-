@@ -207,6 +207,21 @@ body.auth-on #app{padding-bottom:0;max-width:none}
 .podium .c .tkv{font-size:12px;color:var(--mut)}
 .podium .c.f .tkv{color:#14b8a6;font-weight:600}
 .rank{padding:3px 14px;border-radius:999px;font-weight:800;font-size:12px;color:#fff}
+.lbrw{margin:0 16px 14px;border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,#2b2260 0%,#5b3fd1 55%,#f5b81c 140%);color:#fff;box-shadow:0 8px 22px rgba(91,63,209,.28);text-align:center}
+.lbrw b{display:block;font-size:16px;font-weight:800}
+.lbrw small{display:block;margin-top:4px;font-size:12.5px;opacity:.92}
+.lbrw .cd{display:inline-block;margin-top:8px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700}
+.podium .c{position:relative}
+.lbclaim{margin:0 16px 14px;border-radius:18px;padding:14px 16px;text-align:center;color:#3a2400;background:linear-gradient(135deg,#ffe27a,#f5b81c 60%,#f08a24);box-shadow:0 8px 22px rgba(240,138,36,.35);border:1.5px solid #fff}
+.lbclaim b{display:block;font-size:16px;font-weight:800}
+.lbclaim small{display:block;margin:4px 0 8px;font-size:13px;font-weight:600}
+.lbclaim .cd{display:inline-block;margin-bottom:10px;background:rgba(255,255,255,.55);border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:800}
+.lbclaim button{display:block;width:100%;background:#2b2260;color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:15px}
+.lbclaim button:disabled{opacity:.6}
+.lbclaim.done{background:#e3f6f1;color:#0b6b58;box-shadow:none;border:1.5px solid #b7e8dc;font-weight:700;font-size:14px}
+.lbclaim.exp{background:#eceef6;color:#6b6f8c;box-shadow:none;border:1.5px solid #d6d9ea;font-weight:700;font-size:14px}
+.rwd{position:absolute;top:-16px;right:-10px;z-index:2;background:linear-gradient(135deg,#ffd75e,#f08a24);color:#4a2a00;font-weight:800;font-size:11.5px;line-height:1;padding:6px 9px;border-radius:12px 12px 12px 2px;border:1.5px solid #fff;box-shadow:0 4px 10px rgba(240,138,36,.45);white-space:nowrap;transform:rotate(8deg)}
+.podium .c.f .rwd{top:-18px;right:-14px;font-size:12.5px;padding:7px 11px}
 .medal{border-radius:50%;background:#fff;border:1.5px solid #e4e6f0;display:flex;align-items:center;justify-content:center}
 .lrow{display:flex;align-items:center;gap:14px;background:#e9ebf5;border-radius:18px;padding:11px 16px}
 .lrow .r{color:#5457c9;font-weight:800;width:32px}
@@ -726,7 +741,8 @@ if (!configured) {
 
 // ===================== HOME =====================
 function home() {
-  view.innerHTML = `<div class="banners" id="bn"></div>
+  setTimeout(lbShow, 0);
+  view.innerHTML = `<div class="lbslot" style="padding-top:12px"></div><div class="banners" id="bn"></div>
   <div class="card sup"><div class="ic">${supIcon(36)}</div><div class="t">Need any help?<div class="muted">24/7 Customer Support</div></div><button class="btn sm" data-act="support">Contact ›</button></div>
   <div class="sec">Free Fire</div><div class="grid2" id="modes"><div class="loader" style="grid-column:1/3">Loading…</div></div>
   <button class="fab" data-act="support">${supIcon(38)}</button>`;
@@ -1059,14 +1075,82 @@ function edit() {
   };
 }
 
+// ===== Leaderboard rewards: round snapshot + claim (secured by Firestore rules) =====
+const lbCfg = () => { const R = S.set?.lbReward || {}; return { on: R.enabled === true, start: Number(R.start) || 0, weeks: R.weeks === 2 ? 2 : 1, amounts: (R.amounts || []).map(Number), claimDays: Number(R.claimDays) > 0 ? Number(R.claimDays) : 2 }; };
+const lbNorm = (id, d) => ({ id, ...d, endMs: toDate(d.endAt).getTime(), untilMs: toDate(d.claimUntil).getTime(), winners: [d.w1, d.w2, d.w3].map((w, i) => ({ ...(w || {}), rank: i + 1 })).filter((w) => w.uid) });
+async function lbEnsureRound() {
+  const c = lbCfg(); if (!c.on || !c.start) return null;
+  const ms = c.weeks * 7 * 864e5, k = Math.floor((Date.now() - c.start) / ms); if (k < 1) return null;
+  const endAt = c.start + k * ms, claimUntil = endAt + c.claimDays * 864e5, id = `${c.start}_${k}`, rref = doc(db, "lbRounds", id);
+  let snap = await getDoc(rref);
+  if (!snap.exists()) {
+    if (Date.now() > claimUntil) return null;
+    const ps = await getDocs(query(collection(db, "profiles"), orderBy("totalWon", "desc"), limit(3)));
+    const slot = (i) => { const d = ps.docs[i], amt = c.amounts[i] || 0, won = d ? Number(d.data().totalWon) || 0 : 0; return d && amt > 0 && won > 0 ? { uid: d.id, username: d.data().username || "", amount: amt, won } : { uid: "", username: "", amount: 0, won: 0 }; };
+    try { await runTransaction(db, async (t) => { if ((await t.get(rref)).exists()) return; t.set(rref, { round: k, endAt: new Date(endAt), claimUntil: new Date(claimUntil), w1: slot(0), w2: slot(1), w3: slot(2), createdAt: serverTimestamp() }); }); } catch (e) { console.warn("lbRound", e); }
+    snap = await getDoc(rref); if (!snap.exists()) return null;
+  }
+  return lbNorm(id, snap.data());
+}
+async function lbLoadMine() {
+  S.lbR = null; S.lbMine = null;
+  try {
+    const r = await lbEnsureRound(); if (!r) return;
+    const mine = r.winners.find((w) => w.uid === S.u.uid); if (!mine) return;
+    const cs = await getDoc(doc(db, "lbClaims", `${r.id}_${S.u.uid}`));
+    S.lbR = r; S.lbMine = { ...mine, claimed: cs.exists() };
+  } catch (e) { console.warn("lb", e); }
+}
+function lbClaimHtml() {
+  const r = S.lbR, m = S.lbMine; if (!r || !m) return "";
+  if (m.claimed) return `<div class="lbclaim done">✅ You claimed your ${tk(m.amount)} reward (Top ${m.rank})</div>`;
+  if (r.untilMs - Date.now() <= 0) return `<div class="lbclaim exp">⌛ Expired — your ${tk(m.amount)} reward (Top ${m.rank}) was not claimed in time</div>`;
+  return `<div class="lbclaim"><b>🎉 Congratulations! You finished #${m.rank}</b><small>Claim your ${tk(m.amount)} reward before it expires</small><span class="cd">⏳ Expires in <span data-lcd="${r.untilMs}"></span></span><button data-act="lbclaim">🎁 Claim ${tk(m.amount)}</button></div>`;
+}
+async function lbShow() {
+  if (!S.lbAt || Date.now() - S.lbAt > 60000) { S.lbAt = Date.now(); await lbLoadMine(); }
+  $$(".lbslot").forEach((e) => (e.innerHTML = lbClaimHtml()));
+  lbTick();
+}
+function lbTick() {
+  $$("[data-lcd]").forEach((e) => {
+    const d = +e.dataset.lcd - Date.now();
+    if (d <= 0) { $$(".lbslot").forEach((x) => (x.innerHTML = lbClaimHtml())); return; }
+    const dd = Math.floor(d / 864e5), hh = Math.floor(d % 864e5 / 36e5), mm = Math.floor(d % 36e5 / 6e4), ss = Math.floor(d % 6e4 / 1e3);
+    e.textContent = `${dd > 0 ? dd + "d " : ""}${hh}h ${mm}m ${ss}s`;
+  });
+}
+if (!window.__lbTick) window.__lbTick = setInterval(lbTick, 1000);
+acts.lbclaim = async (v, el) => {
+  const r = S.lbR, m = S.lbMine; if (!r || !m || m.claimed) return;
+  if (el) el.disabled = true;
+  const cid = `${r.id}_${S.u.uid}`;
+  try {
+    await runTransaction(db, async (t) => {
+      const cref = doc(db, "lbClaims", cid); if ((await t.get(cref)).exists()) throw new Error("Already claimed");
+      const rs = await t.get(doc(db, "lbRounds", r.id)); if (!rs.exists()) throw new Error("Reward not found");
+      const R = lbNorm(r.id, rs.data()); if (Date.now() > R.untilMs) throw new Error("This reward has expired");
+      const w = R.winners.find((x) => x.uid === S.u.uid); if (!w) throw new Error("You are not eligible for this reward");
+      const uref = doc(db, "users", S.u.uid), us = await t.get(uref);
+      t.set(cref, { uid: S.u.uid, username: us.data().username || "", round: r.id, amount: w.amount, createdAt: serverTimestamp() });
+      t.update(uref, { winBalance: (us.data().winBalance || 0) + w.amount, lastClaim: cid });
+      t.set(doc(db, "transactions", "reward_" + cid), { uid: S.u.uid, type: "reward", amount: w.amount, note: `Leaderboard reward — Top ${w.rank}`, ref: cid, createdAt: serverTimestamp() });
+    });
+    S.lbMine.claimed = true; $$(".lbslot").forEach((e) => (e.innerHTML = lbClaimHtml())); toast("Reward added to your winning balance 🎉", "ok");
+  } catch (e) { toast(errMsg(e), "err"); if (el) el.disabled = false; S.lbAt = 0; }
+};
+
 function leaderboard() {
-  view.innerHTML = head("Leaderboard") + `<div id="lb"><div class="loader">Loading…</div></div>`;
-  getDocs(query(collection(db, "profiles"), orderBy("totalWon", "desc"), limit(50))).then((s) => {
+  view.innerHTML = head("Leaderboard") + `<div class="lbslot" style="margin-top:4px"></div><div id="lb"><div class="loader">Loading…</div></div>`; lbShow();
+  getDocs(query(collection(db, "profiles"), orderBy("totalWon", "desc"), limit(100))).then((s) => {
     const a = s.docs.map((d) => ({ id: d.id, ...d.data() })), el = $("#lb"); if (!el) return;
     if (!a.length) return (el.innerHTML = `<div class="empty">No players yet</div>`);
     const RC = { 1: "#f5b81c", 2: "#a3a8b8", 3: "#d9822b" };
-    const pod = (p, r) => p ? `<div class="c ${r === 1 ? "f" : ""}"><span class="rank" style="background:${RC[r]}">#${r}</span><span class="medal" style="width:${r === 1 ? 84 : 70}px;height:${r === 1 ? 84 : 70}px">${medal(r)}</span><b>${esc(p.username)}</b><span class="tkv">${tk(p.totalWon)}</span></div>` : `<div class="c"></div>`;
-    el.innerHTML = `<div class="card podium">${pod(a[1], 2)}${pod(a[0], 1)}${pod(a[2], 3)}</div><div class="list" style="gap:12px">${a.slice(3).map((p, i) => `<div class="lrow ${p.id === S.u.uid ? "me" : ""}"><span class="r">#${i + 4}</span>${avatarOf(p, 46)}<span class="n">${esc(p.username)}</span><span class="v">${tk(p.totalWon)}</span></div>`).join("")}</div>`;
+    const RW = S.set.lbReward || {}, rwOn = RW.enabled === true, rwAmt = (r) => Number((RW.amounts || [])[r - 1]) || 0, wk = RW.weeks === 2 ? 2 : 1;
+    const pod = (p, r) => p ? `<div class="c ${r === 1 ? "f" : ""}">${rwOn && rwAmt(r) > 0 ? `<span class="rwd">🎁 +${rwAmt(r)} TK</span>` : ""}<span class="rank" style="background:${RC[r]}">#${r}</span><span class="medal" style="width:${r === 1 ? 84 : 70}px;height:${r === 1 ? 84 : 70}px">${medal(r)}</span><b>${esc(p.username)}</b><span class="tkv">${tk(p.totalWon)}</span></div>` : `<div class="c"></div>`;
+    const cyc = () => { const ms = wk * 7 * 864e5, st0 = Number(RW.start) || 0; if (!st0) return ""; let n = st0 + ms; if (Date.now() >= n) n = st0 + ms * (Math.floor((Date.now() - st0) / ms) + 1); const d = n - Date.now(), dd = Math.floor(d / 864e5), hh = Math.floor(d % 864e5 / 36e5), mm = Math.floor(d % 36e5 / 6e4); return `<span class="cd">⏳ Next rewards in ${dd}d ${hh}h ${mm}m</span>`; };
+    const banner = rwOn && [1, 2, 3].some(rwAmt) ? `<div class="lbrw"><b>🏆 Top 3 Rewards</b><small>Stay in the Top 3 and win real money every ${wk === 1 ? "week" : "2 weeks"}!</small><small>🥇 ${rwAmt(1)} TK &nbsp;•&nbsp; 🥈 ${rwAmt(2)} TK &nbsp;•&nbsp; 🥉 ${rwAmt(3)} TK</small>${cyc()}</div>` : "";
+    el.innerHTML = banner + `<div class="card podium">${pod(a[1], 2)}${pod(a[0], 1)}${pod(a[2], 3)}</div><div class="list" style="gap:12px">${a.slice(3).map((p, i) => `<div class="lrow ${p.id === S.u.uid ? "me" : ""}"><span class="r">#${i + 4}</span>${avatarOf(p, 46)}<span class="n">${esc(p.username)}</span><span class="v">${tk(p.totalWon)}</span></div>`).join("")}</div>`;
   }).catch((e) => toast(errMsg(e), "err"));
 }
 
