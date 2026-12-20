@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b18">
+<title>Admin Panel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap');
+:root{--bg:#0b0b18;--side:#10102a;--card:#16163a;--card2:#1e1e48;--line:rgba(255,255,255,.1);--p:#8b5cf6;--pink:#ff3d81;--amber:#ffb020;--cyan:#22d3ee;--green:#22c55e;--red:#ef4444;--txt:#f4f4ff;--mut:#9aa0c6;--grad:linear-gradient(135deg,#8b5cf6,#ff3d81 60%,#ffb020)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:14px}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+input,select,textarea{font-family:inherit;color:var(--txt);background:#0d0d24;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--p)}
+select option{background:#16163a}
+textarea{min-height:80px;resize:vertical}
+.muted{color:var(--mut);font-size:13px}
+.btn{background:var(--grad);padding:10px 16px;border-radius:10px;font-weight:700}
+.btn.sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn.ghost{background:var(--card2)}.btn.green{background:#16a34a}.btn.red{background:#dc2626}.btn.blue{background:#2563eb}.btn.amber{background:#d97706}
+.logo{font-family:'Rajdhani','Hind Siliguri';font-size:34px;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.logo small{display:block;font-size:11px;letter-spacing:5px;-webkit-text-fill-color:var(--mut)}
+.lg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:12px}
+#shell{display:flex;min-height:100vh}
+#side{width:230px;background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto;flex:none}
+#side .logo{padding:6px 10px 16px}
+#side button{background:none;text-align:left;padding:10px 12px;border-radius:10px;color:var(--mut);font-weight:600;display:flex;gap:10px;align-items:center}
+#side button:hover{background:var(--card)}
+#side button.on{background:rgba(139,92,246,.2);color:#fff}
+#side .bd{margin-left:auto;background:var(--pink);color:#fff;border-radius:999px;font-size:11px;padding:1px 8px}
+main{flex:1;min-width:0}
+header{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,11,24,.92);backdrop-filter:blur(8px);z-index:10}
+header h1{font-family:'Rajdhani','Hind Siliguri';font-size:24px;flex:1}
+#burger{display:none;background:var(--card2);width:38px;height:38px;border-radius:10px;font-size:18px}
+#page{padding:22px;display:flex;flex-direction:column;gap:18px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.sc small{color:var(--mut)}.sc b{display:block;font-size:28px;font-family:'Rajdhani';margin-top:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.sc[data-go]{cursor:pointer;position:relative;transition:.15s}.sc[data-go]:hover{border-color:var(--p)}.sc[data-go]:active{transform:scale(.97)}.sc[data-go]::after{content:"›";position:absolute;right:14px;top:10px;font-size:22px;color:var(--mut)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools input,.tools select{width:auto;min-width:160px;flex:1}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.st{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.st.pending{background:rgba(255,176,32,.2);color:var(--amber)}.st.approved,.st.paid,.st.done,.st.completed{background:rgba(34,197,94,.2);color:var(--green)}.st.rejected,.st.cancelled,.st.banned{background:rgba(239,68,68,.2);color:var(--red)}.st.live{background:rgba(239,68,68,.25);color:#ff8a8a}.st.upcoming{background:rgba(34,211,238,.2);color:var(--cyan)}.st.admin{background:rgba(139,92,246,.3);color:#c4b5fd}
+img.th{width:44px;height:44px;border-radius:10px;object-fit:cover}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}
+#modal.show{display:flex}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:560px;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.mbox h3{font-size:19px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:12px;color:var(--mut)}
+.fg.chk{flex-direction:row;align-items:center;gap:10px}.fg.chk input{width:20px;height:20px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/3}
+.toast{position:fixed;top:16px;right:16px;background:#23234a;border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:300;font-weight:600}
+.toast.ok{border-color:var(--green)}.toast.err{border-color:var(--red)}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+@media(max-width:820px){
+  html,body{overflow-x:hidden;max-width:100vw}
+  #side{position:fixed;left:-290px;top:0;z-index:50;transition:.25s;width:270px}
+  #side.open{left:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
+  #side button{padding:13px 12px;font-size:15px}
+  #burger{display:block}
+  header{padding:10px 14px}
+  header h1{font-size:20px}
+  #who{display:none}
+  #page{padding:12px;gap:14px}
+  .fgrid{grid-template-columns:1fr}.fgrid .full{grid-column:1}
+  input,select,textarea{font-size:16px;padding:12px}
+  .btn{padding:12px 16px}
+  .btn.sm{padding:10px 12px;font-size:13px}
+  .tools input,.tools select{min-width:0;flex:1 1 130px;max-width:none!important;width:100%}
+  .tools .btn{flex:1 1 auto}
+  .cards{gap:10px}
+  .sc{padding:14px}.sc b{font-size:24px}
+  .panel{padding:14px}
+  .toast{left:12px;right:12px;top:10px;text-align:center}
+  .mbox{padding:16px;border-radius:18px}
+  .lbox{padding:22px}
+
+  /* tables become cards: no sideways scrolling */
+  .tw{overflow:visible}
+  .panel.tw{background:none;border:0;padding:0}
+  table{min-width:0}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-bottom:10px}
+  tr:hover td{background:none}
+  td{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  td::before{content:attr(data-label);color:var(--mut);font-size:12px;font-weight:600;flex:none;max-width:40%;padding-top:2px}
+  td .v{flex:1;min-width:0;text-align:right;overflow-wrap:anywhere}
+  td:last-child{border-bottom:0}
+  td.ac{display:block;padding:10px 0 8px;border-bottom:0}
+  td.ac::before{content:none}
+  td.ac:empty{display:none}
+  td.empty{display:block;text-align:center;border-bottom:0}
+  .act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .act .btn{width:100%}
+  td input.rk,td input.rr{width:100px!important;text-align:center}
+  tr .btn.ghost{background:#33336b}
+  .cpn{justify-content:flex-end}
+  img.th{width:52px;height:52px}
+}
+.us-bar{display:flex;gap:10px;align-items:center}
+.us-search{position:relative;flex:1;min-width:0}
+.us-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mut);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.us-search input{padding-left:38px;height:42px}
+.us-count{font-size:12px;color:var(--mut);white-space:nowrap;background:var(--card);border:1px solid var(--line);padding:7px 11px;border-radius:999px}
+.ulist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px}
+.uc{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:.15s}
+.uc:hover{border-color:var(--p)}.uc:active{transform:scale(.99)}
+.uc-top{display:flex;align-items:center;gap:8px}
+.uc-av{width:36px;height:36px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none;text-transform:uppercase}
+.uc-nm{flex:1;min-width:0}
+.uc-nm b{display:block;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc-nm span{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc-ct{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc-bal{display:flex;gap:8px}
+.uc-bal div{flex:1;min-width:0;background:rgba(0,0,0,.28);border-radius:9px;padding:6px 9px;font-size:11px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}
+.uc-bal b{font-size:13px;color:var(--txt)}
+.uc .btn.sm{padding:7px 12px;flex:none}
+.uc .st{font-size:11px;padding:2px 8px}
+.cpn{display:flex;align-items:center;gap:8px;margin-top:4px}
+.pm{display:flex;flex-direction:column;gap:12px}.panel b{font-size:15px}
+</style>
+</head>
+<body>
+<div id="login" class="lg" style="display:none">
+  <form id="lf" class="lbox">
+    <div class="logo">Arena Tour <small>ADMIN PANEL</small></div>
+    <input id="le" type="email" placeholder="Admin email" required>
+    <input id="lp" type="password" placeholder="Password" required>
+    <button class="btn" type="submit">Login</button>
+    <p class="muted" id="lm"></p>
+  </form>
+</div>
+<div id="shell" style="display:none">
+  <aside id="side"></aside>
+  <main>
+    <header><button id="burger">☰</button><h1 id="ptitle">Dashboard</h1><span class="muted" id="who"></span></header>
+    <section id="page"></section>
+  </main>
+</div>
+<div id="modal"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDZsMSi1eFNTZbw3m_BnjzWQYvkJyMt68g",
+  authDomain: "arena089.firebaseapp.com",
+  databaseURL: "https://arena089-default-rtdb.firebaseio.com",
+  projectId: "arena089",
+  storageBucket: "arena089.firebasestorage.app",
+  messagingSenderId: "820677867631",
+  appId: "1:820677867631:web:a6c63d30f1310457d6759a"
+};
+const app = initializeApp(firebaseConfig), auth = A.getAuth(app), db = F.getFirestore(app);
+const { collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch, serverTimestamp, increment, Timestamp, getCountFromServer, limit } = F;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tk = (n) => `${Math.round(Number(n || 0) * 100) / 100} TK`;
+const toDate = (t) => (t?.toDate ? t.toDate() : t ? new Date(t) : null);
+const p2 = (n) => String(n).padStart(2, "0");
+function fmtDT(t) {
+  const d = toDate(t); if (!d || isNaN(d)) return "";
+  let h = d.getHours(); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
+  return `${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()} ${p2(h)}:${p2(d.getMinutes())} ${ap}`;
+}
+const toLocalInput = (t) => { const d = toDate(t); return d ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}` : ""; };
+const toast = (m, t = "") => { const e = document.createElement("div"); e.className = "toast " + t; e.textContent = m; document.body.appendChild(e); setTimeout(() => e.remove(), 2800); };
+
+function copyText(text) {
+  text = String(text ?? ""); let ok = false;
+  try {
+    const t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", "");
+    t.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+    document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0, text.length);
+    ok = document.execCommand("copy"); t.remove();
+  } catch {}
+  if (ok) return toast("Copied: " + text, "ok");
+  (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast("Copied: " + text, "ok")).catch(() => toast("Couldn't copy. Press and hold the number to copy it", "err"));
+}
+
+// ---------- defaults ----------
+const METHODS = { bkash: "bKash", rocket: "Rocket", nagad: "Nagad" };
+const RULE_CATS = [["general", "General Rules"], ["match", "Match Rules"], ["deposit", "Deposit Rules"], ["withdraw", "Withdraw Rules"], ["referral", "Referral Rules"], ["bonus", "Bonus Rules"]];
+const DEFAULT_RULES = {
+  general: "1. Only one account per person is allowed. Multiple accounts will be banned.\n2. Hacking, cheating or using unfair tools results in a permanent ban.\n3. Never share your Room ID or password with anyone.\n4. The admin's decision is final in every dispute.",
+  match: "1. Join before the timer ends. The Room ID and password appear shortly before the match starts.\n2. Use the same in-game name you entered when joining.\n3. Teaming up in solo matches is not allowed.\n4. Prizes are added to your winning balance after the result is verified.\n5. Entry fees are not refundable unless the match is cancelled by the admin.",
+  deposit: "1. Send money only to the number shown, using Send Money.\n2. Enter the correct Transaction ID and amount. Wrong details will be rejected.\n3. Each Transaction ID can be used only once.\n4. Your balance is added after the payment is verified.",
+  withdraw: "1. Only your winning balance can be withdrawn.\n2. Enter a correct mobile number for the selected method.\n3. Requests are processed after admin review.\n4. Withdrawals for accounts found cheating will be rejected.",
+  referral: "1. You earn {bonus} TK for every friend who signs up with your referral code.\n2. Your friend must deposit at least {minDeposit} TK and play 1 match.\n3. The bonus is added to your balance automatically once both conditions are met.\n4. Fake or duplicate accounts are not eligible and may be banned.",
+  bonus: "",
+};
+const DEFAULT_SETTINGS = {
+  appName: "Arena Tour", tagline: "Fight. Win. Repeat.", telegram: "https://t.me/", support: "https://t.me/",
+  notice: "", noticeEnabled: false, minDeposit: 20, minWithdraw: 50, withdrawFeePct: 0,
+  referEnabled: true, referBonus: 5, referMinDeposit: 50, bonusEnabled: true, bonusTiers: [],
+  payments: { bkash: "", rocket: "", nagad: "" }, payOn: {}, ruleTexts: {}, rules: "", maintenance: false,
+};
+const S = { me: null, set: { ...DEFAULT_SETTINGS }, modes: [], page: "dashboard" };
+const page = $("#page");
+const loadSet = async () => (S.set = { ...DEFAULT_SETTINGS, ...((await getDoc(doc(db, "settings", "app"))).data() || {}) });
+const saveSet = async (o) => { await setDoc(doc(db, "settings", "app"), o, { merge: true }); await loadSet(); toast("Saved", "ok"); };
+const pOn = (k, t) => S.set.payOn?.[k]?.[t] !== false;
+const ruleRaw = (k) => S.set.ruleTexts?.[k] ?? (k === "general" && S.set.rules ? S.set.rules : DEFAULT_RULES[k]) ?? "";
+function bonusFor(amount, tiers = []) { let b = 0; [...tiers].sort((x, y) => x.amt - y.amt).forEach((t) => { if (amount >= t.amt) b = t.bonus; }); return b; }
+
+// ---------- helpers ----------
+const modalEl = $("#modal");
+function modal(html) { modalEl.innerHTML = `<div class="mbox">${html}</div>`; modalEl.classList.add("show"); modalEl.onmousedown = (e) => { if (e.target === modalEl) closeModal(); }; }
+function closeModal() { modalEl.classList.remove("show"); modalEl.innerHTML = ""; }
+function fieldHtml(f, v) {
+  const val = v ?? f.def ?? "", lab = `<label>${f.label}</label>`; let inp = "";
+  if (f.type === "textarea") inp = `<textarea data-k="${f.k}" placeholder="${esc(f.ph || "")}" style="min-height:${f.h || 80}px">${esc(val)}</textarea>`;
+  else if (f.type === "select") inp = `<select data-k="${f.k}">${(f.opts || []).map((o) => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${String(ov) === String(val) ? "selected" : ""}>${esc(ol)}</option>`; }).join("")}</select>`;
+  else if (f.type === "checkbox") return `<div class="fg chk ${f.full ? "full" : ""}"><input type="checkbox" data-k="${f.k}" ${val === "" ? (f.def ? "checked" : "") : val ? "checked" : ""}><label>${f.label}</label></div>`;
+  else if (f.type === "datetime") inp = `<input type="datetime-local" data-k="${f.k}" value="${toLocalInput(v)}">`;
+  else inp = `<input type="${f.type || "text"}" data-k="${f.k}" value="${esc(val)}" placeholder="${esc(f.ph || "")}">`;
+  return `<div class="fg ${f.full ? "full" : ""}">${lab}${inp}</div>`;
+}
+function readFields(fields, root) {
+  const o = {};
+  fields.forEach((f) => {
+    const el = root.querySelector(`[data-k="${f.k}"]`);
+    o[f.k] = f.type === "checkbox" ? el.checked : f.type === "number" ? Number(el.value || 0) : f.type === "datetime" ? (el.value ? Timestamp.fromDate(new Date(el.value)) : null) : el.value.trim();
+  });
+  return o;
+}
+function formModal(title, fields, data = {}) {
+  return new Promise((res) => {
+    modal(`<h3>${title}</h3><div class="fgrid">${fields.map((f) => fieldHtml(f, data[f.k])).join("")}</div><div class="tools"><button class="btn" id="fm_ok">Save</button><button class="btn ghost" id="fm_no">Cancel</button></div>`);
+    $("#fm_no").onclick = () => { closeModal(); res(null); };
+    $("#fm_ok").onclick = () => { const out = readFields(fields, modalEl); closeModal(); res(out); };
+  });
+}
+const confirmBox = (msg) => new Promise((res) => { modal(`<h3>Are you sure?</h3><p>${msg}</p><div class="tools"><button class="btn red" id="c_y">Yes</button><button class="btn ghost" id="c_n">No</button></div>`); $("#c_y").onclick = () => { closeModal(); res(true); }; $("#c_n").onclick = () => { closeModal(); res(false); }; });
+const st = (s) => `<span class="st ${s}">${({ pending: "Pending", approved: "Approved", rejected: "Rejected", paid: "Paid", done: "Done", upcoming: "Upcoming", live: "Live", completed: "Completed", cancelled: "Cancelled" })[s] || s}</span>`;
+const sortDesc = (k) => (a, b) => (toDate(b[k])?.getTime() || 0) - (toDate(a[k])?.getTime() || 0);
+async function all(col, q) { return (await getDocs(q || collection(db, col))).docs.map((d) => ({ id: d.id, ...d.data() })); }
+const tx = (uid, amount, note, type = "admin") => ({ uid, type, amount, note, createdAt: serverTimestamp() });
+
+// ---------- mobile: turn table rows into labelled cards ----------
+function mobilize() {
+  $$("table").forEach((t) => {
+    const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent.trim());
+    t.querySelectorAll("tbody tr").forEach((tr) => {
+      [...tr.children].forEach((td, i) => {
+        if (td.dataset.m) return;
+        td.dataset.m = "1";
+        if (td.colSpan > 1) return;
+        const l = heads[i];
+        if (!l) { td.classList.add("ac"); return; }
+        td.dataset.label = l;
+        const v = document.createElement("span"); v.className = "v";
+        while (td.firstChild) v.appendChild(td.firstChild);
+        td.appendChild(v);
+      });
+    });
+  });
+}
+new MutationObserver(mobilize).observe(document.body, { childList: true, subtree: true });
+document.addEventListener("click", (e) => {
+  const s = $("#side");
+  if (s.classList.contains("open") && !s.contains(e.target) && e.target.id !== "burger") s.classList.remove("open");
+});
+
+// ---------- auth ----------
+$("#lf").onsubmit = async (e) => {
+  e.preventDefault(); $("#lm").textContent = "";
+  try { await A.signInWithEmailAndPassword(auth, $("#le").value.trim(), $("#lp").value); } catch { $("#lm").textContent = "Login failed: wrong email or password"; }
+};
+A.onAuthStateChanged(auth, async (u) => {
+  if (!u) { $("#shell").style.display = "none"; $("#login").style.display = "flex"; return; }
+  const s = await getDoc(doc(db, "users", u.uid));
+  if (!s.exists() || s.data().role !== "admin") { await A.signOut(auth); $("#lm").textContent = "You are not an admin"; return; }
+  S.me = { id: u.uid, ...s.data() }; await loadSet();
+  $("#login").style.display = "none"; $("#shell").style.display = "flex"; $("#who").textContent = S.me.username;
+  S.modes = await all("modes"); buildSide(); nav(S.page);
+});
+
+const PAGES = {
+  dashboard: ["📊", "Dashboard"], users: ["👥", "Users"], matches: ["🎮", "Matches"], modes: ["🧩", "Game Modes"], deposits: ["💰", "Deposits"], withdrawals: ["💸", "Withdrawals"],
+  payments: ["💳", "Payment Methods"], bonus: ["🎁", "Deposit Bonus"], referrals: ["🤝", "Referrals"], rules: ["📜", "Rules"], banners: ["🖼️", "Banners"], notifications: ["🔔", "Notifications"], settings: ["⚙️", "Settings"],
+};
+function buildSide() {
+  $("#side").innerHTML = `<div class="logo">${esc(S.set.appName)}<small>ADMIN PANEL</small></div>` + Object.entries(PAGES).map(([k, [i, l]]) => `<button data-p="${k}">${i} ${l}</button>`).join("") + `<button id="lo" style="margin-top:auto;color:var(--red)">🚪 Logout</button>`;
+  $$("#side [data-p]").forEach((b) => (b.onclick = () => { nav(b.dataset.p); $("#side").classList.remove("open"); }));
+  $("#lo").onclick = () => A.signOut(auth);
+  $("#burger").onclick = () => $("#side").classList.toggle("open");
+}
+async function nav(p, f = null) {
+  S.page = p; S.pf = f; window.scrollTo(0, 0);
+  $$("#side [data-p]").forEach((b) => b.classList.toggle("on", b.dataset.p === p));
+  $("#ptitle").textContent = PAGES[p][1];
+  page.innerHTML = `<div class="empty">Loading…</div>`;
+  try { await pages[p](); } catch (e) { console.error(e); page.innerHTML = `<div class="empty">Error: ${esc(e.message)}</div>`; }
+}
+
+// ---------- generic CRUD ----------
+async function crud(col, cfg) {
+  const rows = (await all(col)).sort(cfg.sort || ((a, b) => (a.order || 0) - (b.order || 0)));
+  page.innerHTML = `<div class="tools"><button class="btn" id="add">➕ Add New</button></div><div class="panel tw"><table><thead><tr>${cfg.cols.map((c) => `<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>${rows.map((r) => `<tr>${cfg.cols.map((c) => `<td>${c.r ? c.r(r) : esc(r[c.k])}</td>`).join("")}<td><div class="act"><button class="btn sm blue" data-e="${r.id}">Edit</button><button class="btn sm red" data-d="${r.id}">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="9" class="empty">Nothing here yet</td></tr>`}</tbody></table></div>`;
+  $("#add").onclick = async () => { const v = await formModal(cfg.title, cfg.fields, cfg.defaults || {}); if (!v) return; if (cfg.req && !v[cfg.req]) return toast("Please fill in the " + cfg.req, "err"); await addDoc(collection(db, col), { ...v, ...(cfg.prep ? cfg.prep(v, rows, null) : {}), ...(cfg.onCreate ? cfg.onCreate() : {}) }); toast("Added", "ok"); await cfg.after?.(); nav(S.page); };
+  $$("[data-e]").forEach((b) => (b.onclick = async () => { const r = rows.find((x) => x.id === b.dataset.e), v = await formModal("Edit " + cfg.title, cfg.fields, r); if (!v) return; if (cfg.req && !v[cfg.req]) return toast("Please fill in the " + cfg.req, "err"); await updateDoc(doc(db, col, r.id), { ...v, ...(cfg.prep ? cfg.prep(v, rows, r) : {}) }); toast("Updated", "ok"); await cfg.after?.(); nav(S.page); }));
+  $$("[data-d]").forEach((b) => (b.onclick = async () => { if (!(await confirmBox("Delete this item?"))) return; await deleteDoc(doc(db, col, b.dataset.d)); toast("Deleted", "ok"); await cfg.after?.(); nav(S.page); }));
+}
+const modeCode = (n) => { const w = String(n || "").trim().toUpperCase().split(/\s+/).filter(Boolean); if (!w.length) return ""; return w[0].length <= 3 ? w[0] : w.map((x) => x[0]).join("").slice(0, 3); };
+const imgCell = (r) => (r.image ? `<img class="th" src="${esc(r.image)}">` : "—");
+const onOff = (r) => (r.active === false ? "Off" : "On");
+
+// ---------- referrals ----------
+async function refStats() {
+  const users = await all("users", query(collection(db, "users"), limit(2000)));
+  const ref = users.filter((u) => u.referredBy), byCode = Object.fromEntries(users.filter((u) => u.referCode).map((u) => [u.referCode, u]));
+  const dep = {}, played = {};
+  if (ref.length) {
+    const [deps, joins, ms] = await Promise.all([all("deposits"), all("joins"), all("matches")]);
+    const done = new Set(ms.filter((m) => m.status === "completed").map((m) => m.id));
+    deps.filter((d) => d.status === "approved").forEach((d) => (dep[d.uid] = (dep[d.uid] || 0) + d.amount));
+    joins.forEach((j) => { if (done.has(j.matchId)) played[j.uid] = (played[j.uid] || 0) + 1; });
+  }
+  return { ref, byCode, dep, played };
+}
+async function processReferrals() {
+  const s = S.set; if (s.referEnabled === false || !(s.referBonus > 0)) return 0;
+  const { ref, byCode, dep, played } = await refStats();
+  const due = ref.filter((u) => !u.refPaid && byCode[u.referredBy] && byCode[u.referredBy].id !== u.id && (dep[u.id] || 0) >= s.referMinDeposit && (played[u.id] || 0) >= 1).slice(0, 150);
+  if (!due.length) return 0;
+  const b = writeBatch(db);
+  due.forEach((u) => {
+    const r = byCode[u.referredBy];
+    b.update(doc(db, "users", r.id), { balance: increment(s.referBonus) });
+    b.set(doc(collection(db, "transactions")), tx(r.id, s.referBonus, `Referral bonus (${u.username})`, "refer"));
+    b.update(doc(db, "users", u.id), { refPaid: true });
+  });
+  await b.commit(); return due.length;
+}
+
+// ---------- pages ----------
+const pages = {
+  async dashboard() {
+    const cnt = async (q) => (await getCountFromServer(q)).data().count, pend = (c) => cnt(query(collection(db, c), where("status", "==", "pending")));
+    const [users, mt, up, live, pd, pw] = await Promise.all([cnt(collection(db, "users")), cnt(collection(db, "matches")), cnt(query(collection(db, "matches"), where("status", "==", "upcoming"))), cnt(query(collection(db, "matches"), where("status", "==", "live"))), pend("deposits"), pend("withdrawals")]);
+    const dep = await all("deposits", query(collection(db, "deposits"), where("status", "==", "approved"))), wd = await all("withdrawals", query(collection(db, "withdrawals"), where("status", "==", "paid")));
+    const sum = (a) => a.reduce((s, x) => s + (x.amount || 0), 0), c = (l, v, col = "", go = "", f = "") => `<div class="sc" ${go ? `data-go="${go}" data-f="${f}"` : ""}><small>${l}</small><b style="${col ? "color:" + col : ""}">${v}</b></div>`;
+    page.innerHTML = `<div class="cards">${c("Total Users", users, "", "users")}${c("Total Matches", mt, "", "matches", "all")}${c("Upcoming Matches", up, "var(--cyan)", "matches", "upcoming")}${c("Live Matches", live, "var(--red)", "matches", "live")}${c("Pending Deposits", pd, "var(--amber)", "deposits", "pending")}${c("Pending Withdrawals", pw, "var(--amber)", "withdrawals", "pending")}${c("Total Deposited", tk(sum(dep)), "var(--green)", "deposits", "approved")}${c("Total Paid Out", tk(sum(wd)), "var(--pink)", "withdrawals", "paid")}</div>
+    <div class="panel"><b>Quick Actions</b><div class="tools" style="margin-top:10px"><button class="btn" data-q="matches">🎮 Matches</button><button class="btn ghost" data-q="deposits">💰 Deposits</button><button class="btn ghost" data-q="withdrawals">💸 Withdrawals</button><button class="btn ghost" data-q="payments">💳 Payment Methods</button><button class="btn ghost" data-q="rules">📜 Rules</button></div></div>`;
+    $$("[data-q]").forEach((b) => (b.onclick = () => nav(b.dataset.q)));
+    $$("[data-go]").forEach((el) => (el.onclick = () => nav(el.dataset.go, el.dataset.f || null)));
+  },
+
+  async users() {
+    const rows = (await all("users", query(collection(db, "users"), limit(500)))).sort(sortDesc("createdAt"));
+    const draw = (f = "") => {
+      const q = f.trim().toLowerCase();
+      const list = rows.filter((u) => !q || [u.username, u.email, u.phone, u.ign].join(" ").toLowerCase().includes(q));
+      $("#uct").textContent = list.length + (list.length === 1 ? " user" : " users");
+      $("#ul").innerHTML = list.map((u) => `<div class="uc" data-u="${u.id}">
+        <div class="uc-top"><div class="uc-av">${esc((u.username || "?")[0])}</div><div class="uc-nm"><b>${esc(u.username)}</b>${u.ign ? `<span>IGN: ${esc(u.ign)}</span>` : ""}</div>${u.role === "admin" ? st("admin") : ""}${u.banned ? `<span class="st banned">Banned</span>` : ""}<button class="btn sm blue">Manage</button></div>
+        <div class="uc-ct">${esc(u.email || "")}${u.phone ? " • " + esc(u.phone) : ""}</div>
+        <div class="uc-bal"><div>Deposit <b>${tk(u.balance)}</b></div><div>Winning <b>${tk(u.winBalance)}</b></div></div></div>`).join("") || `<div class="empty">No users found</div>`;
+      $$("[data-u]").forEach((c) => (c.onclick = () => userModal(rows.find((x) => x.id === c.dataset.u))));
+    };
+    page.innerHTML = `<div class="us-bar"><div class="us-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="us" placeholder="Search name / email / phone"></div><span class="us-count" id="uct"></span></div><div class="ulist" id="ul"></div>`;
+    draw(); $("#us").oninput = (e) => draw(e.target.value);
+  },
+
+  modes: () => crud("modes", { title: "Game Mode", req: "name", prep: (v, rows, old) => ({ code: old?.code || modeCode(v.name), order: old?.order ?? Math.max(0, ...rows.map((x) => x.order || 0)) + 1 }), fields: [{ k: "name", label: "Name (e.g. BR MATCHES)", full: true }, { k: "image", label: "Image URL (optional)", full: true }, { k: "active", label: "Active", type: "checkbox", def: true, full: true }], cols: [{ label: "Image", r: imgCell }, { k: "name", label: "Name" }, { k: "code", label: "Code" }, { k: "order", label: "Order" }, { label: "Status", r: onOff }], after: async () => (S.modes = await all("modes")) }),
+  banners: () => crud("banners", { title: "Banner", fields: [{ k: "image", label: "Image URL", full: true }, { k: "link", label: "Click link (optional)", full: true }, { k: "order", label: "Order", type: "number" }, { k: "active", label: "Active", type: "checkbox", def: true }], cols: [{ label: "Image", r: imgCell }, { k: "link", label: "Link" }, { k: "order", label: "Order" }, { label: "Status", r: onOff }] }),
+  notifications: () => crud("notifications", { title: "Notification", sort: sortDesc("createdAt"), fields: [{ k: "title", label: "Title", full: true }, { k: "body", label: "Message", type: "textarea", full: true }, { k: "to", label: "Send to (all, or a user UID)", def: "all", full: true }], onCreate: () => ({ createdAt: serverTimestamp() }), cols: [{ k: "title", label: "Title" }, { k: "body", label: "Message" }, { k: "to", label: "To" }, { label: "Time", r: (r) => fmtDT(r.createdAt) }] }),
+
+  async matches() {
+    const f0 = S.pf || "all";
+    S.modes = await all("modes");
+    const rows = (await all("matches")).sort(sortDesc("startTime"));
+    const draw = (f = "all") => {
+      const list = rows.filter((m) => f === "all" || m.status === f);
+      $("#mt").innerHTML = list.map((m) => `<tr><td>#${m.number || ""}</td><td><b>${esc(m.title)}</b><div class="muted">${esc(m.modeName || "")} • ${esc(m.type)} • ${esc(m.map)}</div></td><td>${fmtDT(m.startTime)}</td><td>${tk(m.entryFee)} / ${tk(m.prize)}</td><td>${m.joined || 0}/${m.maxPlayers}</td><td>${st(m.status)}</td><td><div class="act"><button class="btn sm blue" data-me="${m.id}">Edit</button><button class="btn sm green" data-mr="${m.id}">Result</button><button class="btn sm ghost" data-mp="${m.id}">Players</button>${["upcoming", "live"].includes(m.status) ? `<button class="btn sm amber" data-mc="${m.id}">Cancel + Refund</button>` : ""}<button class="btn sm red" data-md="${m.id}">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="7" class="empty">No matches</td></tr>`;
+      const g = (id) => rows.find((x) => x.id === id);
+      $$("[data-me]").forEach((b) => (b.onclick = () => matchForm(g(b.dataset.me))));
+      $$("[data-mr]").forEach((b) => (b.onclick = () => resultModal(g(b.dataset.mr))));
+      $$("[data-mp]").forEach((b) => (b.onclick = () => playersModal(g(b.dataset.mp))));
+      $$("[data-mc]").forEach((b) => (b.onclick = () => cancelMatch(g(b.dataset.mc))));
+      $$("[data-md]").forEach((b) => (b.onclick = async () => { if (!(await confirmBox("Delete this match? Joined players will NOT be refunded."))) return; await deleteDoc(doc(db, "matches", b.dataset.md)); toast("Deleted", "ok"); nav("matches"); }));
+    };
+    page.innerHTML = `<div class="tools"><button class="btn" id="nm">➕ New Match</button><select id="mf" style="max-width:200px"><option value="all">All</option><option value="upcoming">Upcoming</option><option value="live">Live</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div><div class="panel tw"><table><thead><tr><th>#</th><th>Match</th><th>Time</th><th>Fee / Prize</th><th>Players</th><th>Status</th><th></th></tr></thead><tbody id="mt"></tbody></table></div>`;
+    draw(f0); $("#mf").value = f0; $("#mf").onchange = (e) => draw(e.target.value); $("#nm").onclick = () => matchForm(null, rows.length + 1);
+  },
+
+  async deposits() {
+    const f0 = S.pf || "pending";
+    await loadSet();
+    const rows = (await all("deposits")).sort(sortDesc("createdAt"));
+    const draw = (f = "pending") => {
+      const list = rows.filter((d) => f === "all" || d.status === f);
+      $("#dt").innerHTML = list.map((d) => `<tr><td>${esc(d.username)}</td><td>${esc(d.method)}</td><td><b>${esc(d.trxId)}</b></td><td>${tk(d.amount)}${S.set.bonusEnabled === false ? "" : `<div class="muted">Bonus: ${tk(bonusFor(d.amount, S.set.bonusTiers))}</div>`}</td><td>${fmtDT(d.createdAt)}</td><td>${st(d.status)}</td><td>${d.status === "pending" ? `<div class="act"><button class="btn sm green" data-ok="${d.id}">Approve</button><button class="btn sm red" data-no="${d.id}">Reject</button></div>` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">Nothing here</td></tr>`;
+      $$("[data-ok]").forEach((b) => (b.onclick = () => approveDeposit(rows.find((x) => x.id === b.dataset.ok))));
+      $$("[data-no]").forEach((b) => (b.onclick = async () => { await updateDoc(doc(db, "deposits", b.dataset.no), { status: "rejected" }); toast("Rejected"); nav("deposits"); }));
+    };
+    page.innerHTML = `<div class="tools"><select id="df" style="max-width:200px"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select></div><div class="panel tw"><table><thead><tr><th>User</th><th>Method</th><th>Trx ID</th><th>Amount</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody id="dt"></tbody></table></div>`;
+    draw(f0); $("#df").value = f0; $("#df").onchange = (e) => draw(e.target.value);
+  },
+
+  async withdrawals() {
+    const f0 = S.pf || "pending";
+    const rows = (await all("withdrawals")).sort(sortDesc("createdAt"));
+    const draw = (f = "pending") => {
+      const list = rows.filter((d) => f === "all" || d.status === f);
+      $("#wt").innerHTML = list.map((d) => `<tr><td>${esc(d.username)}</td><td>${esc(d.method)}<div class="cpn"><b style="-webkit-user-select:text;user-select:text">${esc(d.number)}</b><button class="btn sm ghost" data-cp="${esc(d.number)}">📋 Copy</button></div></td><td>${tk(d.amount)}<div class="muted">Fee: ${tk(d.fee)} → Send: <b>${tk(d.amount - (d.fee || 0))}</b></div></td><td>${fmtDT(d.createdAt)}</td><td>${st(d.status)}</td><td>${d.status === "pending" ? `<div class="act"><button class="btn sm green" data-ok="${d.id}">Mark Paid</button><button class="btn sm red" data-no="${d.id}">Reject + Refund</button></div>` : ""}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">Nothing here</td></tr>`;
+      $$("[data-cp]").forEach((b) => (b.onclick = () => copyText(b.dataset.cp)));
+      $$("[data-ok]").forEach((b) => (b.onclick = async () => { await updateDoc(doc(db, "withdrawals", b.dataset.ok), { status: "paid" }); toast("Marked as paid", "ok"); nav("withdrawals"); }));
+      $$("[data-no]").forEach((b) => (b.onclick = async () => {
+        const w = rows.find((x) => x.id === b.dataset.no), bt = writeBatch(db);
+        bt.update(doc(db, "withdrawals", w.id), { status: "rejected" });
+        bt.update(doc(db, "users", w.uid), { winBalance: increment(w.amount) });
+        bt.set(doc(collection(db, "transactions")), tx(w.uid, w.amount, "Withdraw rejected — refunded"));
+        await bt.commit(); toast("Refunded", "ok"); nav("withdrawals");
+      }));
+    };
+    page.innerHTML = `<div class="tools"><select id="wf" style="max-width:200px"><option value="pending">Pending</option><option value="paid">Paid</option><option value="rejected">Rejected</option><option value="all">All</option></select></div><div class="panel tw"><table><thead><tr><th>User</th><th>Number</th><th>Amount</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody id="wt"></tbody></table></div>`;
+    draw(f0); $("#wf").value = f0; $("#wf").onchange = (e) => draw(e.target.value);
+  },
+
+  // ----- payment methods: numbers + on/off -----
+  async payments() {
+    await loadSet();
+    page.innerHTML = Object.entries(METHODS).map(([k, n]) => `<div class="panel pm"><b>${n}</b><div class="fg"><label>${n} number (shown to users on the deposit page)</label><input data-n="${k}" value="${esc(S.set.payments?.[k] || "")}" placeholder="01XXXXXXXXX"></div><div class="fg chk"><input type="checkbox" data-d="${k}" ${pOn(k, "dep") ? "checked" : ""}><label>Deposit ON (users can deposit with ${n})</label></div><div class="fg chk"><input type="checkbox" data-w="${k}" ${pOn(k, "wd") ? "checked" : ""}><label>Withdraw ON (users can withdraw with ${n})</label></div></div>`).join("") + `<div class="tools"><button class="btn" id="ps">💾 Save</button></div>`;
+    $("#ps").onclick = () => {
+      const payments = {}, payOn = {};
+      Object.keys(METHODS).forEach((k) => { payments[k] = page.querySelector(`[data-n="${k}"]`).value.trim(); payOn[k] = { dep: page.querySelector(`[data-d="${k}"]`).checked, wd: page.querySelector(`[data-w="${k}"]`).checked }; });
+      saveSet({ payments, payOn });
+    };
+  },
+
+  // ----- deposit bonus tiers -----
+  async bonus() {
+    await loadSet();
+    let tiers = (S.set.bonusTiers || []).map((t) => ({ ...t }));
+    page.innerHTML = `<div class="panel"><div class="fg chk"><input type="checkbox" id="be" ${S.set.bonusEnabled === false ? "" : "checked"}><label>Show and give deposit bonus</label></div><p class="muted" style="margin:10px 0">Only the tiers you add here are shown to users in the wallet. With no tiers, nothing is shown.</p><div id="bt" style="display:flex;flex-direction:column;gap:8px"></div><div class="tools" style="margin-top:12px"><button class="btn ghost" id="ba">➕ Add Tier</button><button class="btn red" id="bc">Remove All</button><button class="btn" id="bs">💾 Save</button></div></div>`;
+    const draw = () => {
+      $("#bt").innerHTML = tiers.map((t, i) => `<div class="tools"><input type="number" data-a="${i}" value="${t.amt ?? ""}" placeholder="Deposit amount (TK)"><input type="number" data-b="${i}" value="${t.bonus ?? ""}" placeholder="Bonus (TK)"><button class="btn sm red" data-x="${i}">Remove</button></div>`).join("") || `<div class="empty">No bonus tiers added</div>`;
+      $$("[data-a]").forEach((el) => (el.oninput = () => (tiers[el.dataset.a].amt = Number(el.value))));
+      $$("[data-b]").forEach((el) => (el.oninput = () => (tiers[el.dataset.b].bonus = Number(el.value))));
+      $$("[data-x]").forEach((b) => (b.onclick = () => { tiers.splice(b.dataset.x, 1); draw(); }));
+    };
+    draw();
+    $("#ba").onclick = () => { tiers.push({ amt: "", bonus: "" }); draw(); };
+    $("#bc").onclick = () => { tiers = []; draw(); };
+    $("#bs").onclick = () => saveSet({ bonusEnabled: $("#be").checked, bonusTiers: tiers.filter((t) => t.amt > 0 && t.bonus > 0).sort((a, b) => a.amt - b.amt).map((t) => ({ amt: t.amt, bonus: t.bonus })) });
+  },
+
+  // ----- referrals -----
+  async referrals() {
+    await loadSet(); const paidNow = await processReferrals();
+    const { ref, byCode, dep, played } = await refStats(), s = S.set;
+    const fields = [{ k: "referBonus", label: "Bonus per referral (TK)", type: "number" }, { k: "referMinDeposit", label: "Minimum deposit by referred user (TK)", type: "number" }, { k: "referEnabled", label: "Referral program ON", type: "checkbox", full: true, def: true }];
+    page.innerHTML = `<div class="panel"><div class="fgrid">${fields.map((f) => fieldHtml(f, s[f.k])).join("")}</div><p class="muted" style="margin:10px 0">The bonus is paid automatically once the referred user has deposited the minimum amount and played 1 completed match. The text users see is edited under Rules → Referral Rules.${paidNow ? `<br><b style="color:var(--green)">${paidNow} referral bonus(es) were just paid.</b>` : ""}</p><button class="btn" id="rs">💾 Save</button></div>
+    <div class="panel tw"><table><thead><tr><th>Referred User</th><th>Referred By</th><th>Deposited</th><th>Matches Played</th><th>Bonus</th></tr></thead><tbody>${ref.sort(sortDesc("createdAt")).map((u) => `<tr><td>${esc(u.username)}</td><td>${byCode[u.referredBy] ? esc(byCode[u.referredBy].username) : `<span class="muted">Invalid code (${esc(u.referredBy)})</span>`}</td><td>${tk(dep[u.id])}</td><td>${played[u.id] || 0}</td><td>${u.refPaid ? st("paid") : st("pending")}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">No referrals yet</td></tr>`}</tbody></table></div>`;
+    $("#rs").onclick = () => saveSet(readFields(fields, page));
+  },
+
+  // ----- rules (all categories) -----
+  async rules() {
+    await loadSet();
+    page.innerHTML = `<p class="muted">Every rule text shown in the app is controlled here. Leave a box empty to hide that category from users. In Referral Rules you can use {bonus} and {minDeposit}.</p>` + RULE_CATS.map(([k, l]) => `<div class="panel"><div class="fg"><label><b>${l}</b></label><textarea data-r="${k}" style="min-height:130px">${esc(ruleRaw(k))}</textarea></div></div>`).join("") + `<div class="tools"><button class="btn" id="rsv">💾 Save All Rules</button></div>`;
+    $("#rsv").onclick = () => { const ruleTexts = {}; RULE_CATS.forEach(([k]) => (ruleTexts[k] = page.querySelector(`[data-r="${k}"]`).value.trim())); saveSet({ ruleTexts }); };
+  },
+
+  async settings() {
+    await loadSet();
+    const fields = [{ k: "appName", label: "App name" }, { k: "tagline", label: "Tagline" }, { k: "appLogo", label: "App logo image link (shown on the loading screen). Leave empty for the default logo", full: true }, { k: "telegram", label: "Telegram link" }, { k: "support", label: "Support link (Telegram / WhatsApp / Messenger)" }, { k: "minDeposit", label: "Minimum deposit (TK)", type: "number" }, { k: "minWithdraw", label: "Minimum withdraw (TK)", type: "number" }, { k: "withdrawFeePct", label: "Withdraw fee (%)", type: "number" }, { k: "notice", label: "Home notice (popup)", type: "textarea", full: true }, { k: "noticeEnabled", label: "Notice ON", type: "checkbox", full: true }, { k: "maintenance", label: "🛠 Maintenance mode (users cannot enter)", type: "checkbox", full: true }];
+    page.innerHTML = `<div class="panel"><div class="fgrid">${fields.map((f) => fieldHtml(f, S.set[f.k])).join("")}</div><div id="lpv" class="muted" style="margin-top:14px"></div><div class="tools" style="margin-top:14px"><button class="btn" id="ss">💾 Save</button></div></div>`;
+    const lin = page.querySelector('[data-k="appLogo"]');
+    const pv = () => { const u = lin.value.trim(); $("#lpv").innerHTML = u ? `Logo preview:<br><img src="${esc(u)}" style="width:84px;height:84px;border-radius:22px;object-fit:cover;margin-top:8px;border:1px solid var(--line)" onerror="this.outerHTML='<span style=\\'color:var(--red)\\'>This link is not a valid image</span>'">` : "No logo set: the default logo is used."; };
+    lin.oninput = pv; pv();
+    $("#ss").onclick = async () => { await saveSet(readFields(fields, page)); buildSide(); nav("settings"); };
+  },
+};
+
+// ---------- user modal ----------
+function userModal(u) {
+  modal(`<h3>${esc(u.username)} ${u.role === "admin" ? st("admin") : ""}</h3><div class="muted">UID: ${u.id}<br>${esc(u.email)} • ${esc(u.phone)} • IGN: ${esc(u.ign || "—")}<br>Referral code: ${esc(u.referCode || "")} ${u.referredBy ? "• Referred by code: " + esc(u.referredBy) : ""}</div>
+  <div class="cards"><div class="sc"><small>Deposit Balance</small><b>${tk(u.balance)}</b></div><div class="sc"><small>Winning Balance</small><b>${tk(u.winBalance)}</b></div><div class="sc"><small>Total Won</small><b>${tk(u.totalWon)}</b></div><div class="sc"><small>Kills</small><b>${u.kills || 0}</b></div></div>
+  <div class="panel"><b>Adjust Balance</b><div class="fgrid" style="margin-top:8px"><select id="ab_w"><option value="balance">Deposit Balance</option><option value="winBalance">Winning Balance</option></select><select id="ab_t"><option value="1">➕ Add</option><option value="-1">➖ Subtract</option></select><input id="ab_a" type="number" placeholder="Amount"><input id="ab_n" placeholder="Note"></div><button class="btn sm" id="ab_go" style="margin-top:10px">Apply</button></div>
+  <div class="tools"><button class="btn ${u.banned ? "green" : "red"}" id="ub">${u.banned ? "✅ Unban" : "🚫 Ban"}</button><button class="btn amber" id="ur">${u.role === "admin" ? "Remove Admin" : "👑 Make Admin"}</button><button class="btn ghost" id="uc">Close</button></div>`);
+  $("#uc").onclick = closeModal;
+  $("#ab_go").onclick = async () => {
+    const a = Number($("#ab_a").value), sign = Number($("#ab_t").value), w = $("#ab_w").value;
+    if (!(a > 0)) return toast("Enter an amount", "err");
+    const b = writeBatch(db);
+    b.update(doc(db, "users", u.id), { [w]: increment(a * sign) });
+    b.set(doc(collection(db, "transactions")), tx(u.id, a * sign, $("#ab_n").value.trim() || (sign > 0 ? "Added by admin" : "Deducted by admin")));
+    await b.commit(); toast("Balance updated", "ok"); closeModal(); nav("users");
+  };
+  $("#ub").onclick = async () => { await updateDoc(doc(db, "users", u.id), { banned: !u.banned }); toast("Done", "ok"); closeModal(); nav("users"); };
+  $("#ur").onclick = async () => { if (u.id === S.me.id) return toast("You can't change yourself", "err"); await updateDoc(doc(db, "users", u.id), { role: u.role === "admin" ? "user" : "admin" }); toast("Done", "ok"); closeModal(); nav("users"); };
+}
+
+// ---------- match form / players / result / cancel ----------
+async function matchForm(m, nextNo) {
+  const isEdit = !!m; let room = {};
+  if (isEdit) { const r = await getDoc(doc(db, "matches", m.id, "secret", "room")); room = r.exists() ? r.data() : {}; }
+  const fields = [
+    { k: "title", label: "Match title", full: true, def: "BR Match" }, { k: "modeId", label: "Game mode", type: "select", opts: S.modes.map((x) => [x.id, x.name]) },
+    { k: "number", label: "Match no.", type: "number", def: nextNo || 1 }, { k: "type", label: "Type", type: "select", opts: ["Solo", "Duo", "Squad"] },
+    { k: "version", label: "Version", type: "select", opts: ["MOBILE", "PC", "BOTH"] }, { k: "map", label: "Map", type: "select", opts: ["Bermuda", "Purgatory", "Kalahari", "Alpine", "NeXTerra", "Solara"] },
+    { k: "status", label: "Status", type: "select", opts: ["upcoming", "live", "completed", "cancelled"] }, { k: "entryFee", label: "Entry fee (0 = free)", type: "number", def: 20 },
+    { k: "perKill", label: "Prize per kill", type: "number", def: 10 }, { k: "prize", label: "Total winning prize (display)", type: "number" },
+    { k: "maxPlayers", label: "Total slots", type: "number", def: 48 }, { k: "startTime", label: "Start time", type: "datetime", full: true },
+    { k: "prizeText", label: "Prize pool (one per line: rank=amount)", type: "textarea", full: true, ph: "1=400\n2=200\n3=100" }, { k: "image", label: "Image URL (optional)", full: true },
+    { k: "roomId", label: "🔑 Room ID", def: room.roomId || "" }, { k: "roomPass", label: "🔑 Room password", def: room.roomPass || "" },
+    { k: "rules", label: "Custom rules for this match (empty = use Rules → Match Rules)", type: "textarea", full: true },
+  ];
+  const data = isEdit ? { ...m, prizeText: (m.prizePool || []).map((p) => `${p.rank}=${p.prize}`).join("\n"), roomId: room.roomId, roomPass: room.roomPass } : { status: "upcoming" };
+  const v = await formModal(isEdit ? "Edit Match" : "New Match", fields, data); if (!v) return;
+  if (!v.startTime) return toast("Set a start time", "err");
+  const mode = S.modes.find((x) => x.id === v.modeId);
+  const prizePool = v.prizeText.split("\n").map((l) => l.split("=").map(Number)).filter((a) => a[0] > 0 && a[1] >= 0).map(([rank, prize]) => ({ rank, prize }));
+  const { roomId, roomPass, prizeText, ...rest } = v, payload = { ...rest, modeName: mode?.name || "", prizePool };
+  let id = m?.id;
+  if (isEdit) await updateDoc(doc(db, "matches", id), payload);
+  else id = (await addDoc(collection(db, "matches"), { ...payload, joined: 0, createdAt: serverTimestamp() })).id;
+  await setDoc(doc(db, "matches", id, "secret", "room"), { roomId, roomPass });
+  toast("Match saved", "ok"); nav("matches");
+}
+
+async function playersModal(m) {
+  const js = await all("joins", query(collection(db, "joins"), where("matchId", "==", m.id)));
+  modal(`<h3>👥 ${esc(m.title)} — ${js.length} players</h3><div class="tw"><table><thead><tr><th>#</th><th>Username</th><th>In-game name</th><th>Fee</th></tr></thead><tbody>${js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.username)}</td><td><b>${esc(j.ign)}</b></td><td>${tk(j.fee)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">Nobody has joined</td></tr>`}</tbody></table></div><button class="btn" id="pc">Close</button>`);
+  $("#pc").onclick = closeModal;
+}
+
+async function resultModal(m) {
+  const js = (await all("joins", query(collection(db, "joins"), where("matchId", "==", m.id)))).sort((a, b) => (a.rank || 999) - (b.rank || 999)), done = !!m.resultDone;
+  modal(`<h3>📊 ${esc(m.title)} — Result</h3><p class="muted">Enter kills and rank for each player (rank 0 = no rank). Prize = kills × ${m.perKill} + prize pool amount for the rank. Saving credits the winning balance automatically.${done ? "<br><b style='color:var(--amber)'>⚠️ Result already submitted for this match. It cannot be saved again.</b>" : ""}</p>
+  <div class="tw"><table><thead><tr><th>Player</th><th>Kills</th><th>Rank</th><th>Prize</th></tr></thead><tbody>${js.map((j) => `<tr data-j="${j.id}"><td>${esc(j.ign || j.username)}<div class="muted">@${esc(j.username)}</div></td><td><input class="rk" type="number" min="0" value="${j.kills || 0}" style="width:70px"></td><td><input class="rr" type="number" min="0" value="${j.rank || 0}" style="width:70px"></td><td class="pz">${tk(j.prize)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">Nobody has joined</td></tr>`}</tbody></table></div>
+  <div class="tools"><button class="btn green" id="rs" ${done || !js.length ? "disabled" : ""}>✅ Save Result & Pay Prizes</button><button class="btn ghost" id="rc">Close</button></div>`);
+  $("#rc").onclick = closeModal;
+  const pool = Object.fromEntries((m.prizePool || []).map((p) => [p.rank, p.prize]));
+  const calc = (tr) => { const k = Number(tr.querySelector(".rk").value || 0), r = Number(tr.querySelector(".rr").value || 0); return { kills: k, rank: r, prize: k * (m.perKill || 0) + (pool[r] || 0) }; };
+  $$("tr[data-j]").forEach((tr) => tr.querySelectorAll("input").forEach((i) => (i.oninput = () => (tr.querySelector(".pz").textContent = tk(calc(tr).prize)))));
+  $("#rs").onclick = async () => {
+    const vals = Object.fromEntries(js.map((j) => [j.id, calc(document.querySelector(`tr[data-j="${j.id}"]`))]));
+    if (!(await confirmBox("Saving will add the prizes to the players' balances. Continue?"))) return;
+    try {
+      for (let i = 0; i < js.length; i += 100) {
+        const b = writeBatch(db);
+        js.slice(i, i + 100).forEach((j) => {
+          const r = vals[j.id];
+          b.update(doc(db, "joins", j.id), r);
+          if (r.prize > 0) { b.update(doc(db, "users", j.uid), { winBalance: increment(r.prize), totalWon: increment(r.prize), kills: increment(r.kills) }); b.set(doc(collection(db, "transactions")), tx(j.uid, r.prize, `Match prize: ${m.title}`, "win")); }
+          else if (r.kills) b.update(doc(db, "users", j.uid), { kills: increment(r.kills) });
+          b.set(doc(db, "profiles", j.uid), { totalWon: increment(r.prize), kills: increment(r.kills) }, { merge: true });
+        });
+        await b.commit();
+      }
+      await updateDoc(doc(db, "matches", m.id), { status: "completed", resultDone: true });
+      await loadSet(); await processReferrals();
+      toast("Result saved and prizes paid 🎉", "ok"); closeModal(); nav("matches");
+    } catch (e) { toast("Error: " + e.message, "err"); }
+  };
+}
+
+async function cancelMatch(m) {
+  if (!(await confirmBox(`Cancel "${esc(m.title)}" and refund everyone's entry fee?`))) return;
+  const js = await all("joins", query(collection(db, "joins"), where("matchId", "==", m.id)));
+  for (let i = 0; i < js.length; i += 130) {
+    const b = writeBatch(db);
+    js.slice(i, i + 130).forEach((j) => { if (j.fee) { b.update(doc(db, "users", j.uid), { balance: increment(j.fee) }); b.set(doc(collection(db, "transactions")), tx(j.uid, j.fee, `Match cancelled — refund: ${m.title}`, "refund")); } b.delete(doc(db, "joins", j.id)); });
+    await b.commit();
+  }
+  await updateDoc(doc(db, "matches", m.id), { status: "cancelled", joined: 0 });
+  toast("Match cancelled and refunded", "ok"); nav("matches");
+}
+
+// ---------- deposit approve ----------
+async function approveDeposit(d) {
+  await loadSet();
+  if ((await getDoc(doc(db, "deposits", d.id))).data()?.status !== "pending") return toast("Already processed", "err");
+  const bonus = S.set.bonusEnabled === false ? 0 : bonusFor(d.amount, S.set.bonusTiers), b = writeBatch(db);
+  b.update(doc(db, "deposits", d.id), { status: "approved", bonus });
+  b.update(doc(db, "users", d.uid), { balance: increment(d.amount + bonus) });
+  b.set(doc(collection(db, "transactions")), tx(d.uid, d.amount, `Deposit (${d.method})`, "deposit"));
+  if (bonus) b.set(doc(collection(db, "transactions")), tx(d.uid, bonus, "Deposit bonus 🎁", "bonus"));
+  await b.commit(); await processReferrals();
+  toast(`Approved • ${tk(d.amount + bonus)} added`, "ok"); nav("deposits");
+}
+</script>
+
+</body>
+</html>
