@@ -799,7 +799,7 @@ function mcard(m, i = 0) {
 
 const medalE = (r) => (["🥇", "🥈", "🥉"][r - 1] || (r > 0 ? "#" + r : "—"));
 const sortRes = (a, b) => (a.rank || 999) - (b.rank || 999) || (b.kills || 0) - (a.kills || 0);
-const resRow = (j) => `<div class="rrow ${j.uid === S.u?.uid ? "me" : ""}"><span class="rk">${j.rank ? medalE(j.rank) : "—"}</span><span class="rn">${esc(j.ign || j.username)}</span><span class="rkl">${j.kills || 0} kills</span><b class="pos">${tk(j.prize)}</b></div>`;
+const resRow = (j) => `<div class="rrow ${j.uid === S.u?.uid ? "me" : ""}"><span class="rk">${j.rank ? medalE(j.rank) : "—"}</span><span class="rn">${esc(j.ign || j.username)}${(j.team || []).length ? ` + ${esc(j.team.join(", "))}` : ""}</span><span class="rkl">${j.kills || 0} kills</span><b class="pos">${tk(j.prize)}</b></div>`;
 
 function rcard(m, i = 0) {
   const my = S.joins[m.id] || {};
@@ -868,7 +868,7 @@ async function showParts(id) {
   if (!S.joins[id]) return lockBox();
   const s = await getDocs(query(collection(db, "joins"), where("matchId", "==", id)));
   const arr = s.docs.map((d) => d.data());
-  modal(`${dhead(`Players (${arr.length})`)}<div>${arr.map((j, i) => `<div class="prow"><span>${i + 1}. ${esc(j.ign || j.username)}</span><span class="muted">@${esc(j.username)}</span></div>`).join("")}</div><button class="btn org" data-act="close">Close</button>`);
+  modal(`${dhead(`Players (${arr.length})`)}<div>${arr.map((j, i) => `<div class="prow"><span>${i + 1}. ${esc(j.ign || j.username)}${(j.team || []).length ? `<br><small class="muted">+ ${esc(j.team.join(", "))}</small>` : ""}</span><span class="muted">@${esc(j.username)}</span></div>`).join("")}</div><button class="btn org" data-act="close">Close</button>`);
 }
 async function showResult(id) {
   if (!S.joins[id]) return msgBox("Result locked", "Only players who joined this match can see its result.", "OK");
@@ -876,20 +876,24 @@ async function showResult(id) {
   let arr;
   try { const s = await getDocs(query(collection(db, "joins"), where("matchId", "==", id))); arr = s.docs.map((d) => d.data()).sort(sortRes); }
   catch { arr = [S.joins[id]]; }
-  modal(`${dhead(esc(m.title))}<div>${arr.map((j) => `<div class="prow" style="${j.uid === S.u.uid ? "color:#e08a00;font-weight:700" : ""}"><span>${j.rank ? medalE(j.rank) : "—"} ${esc(j.ign || j.username)}</span><span>${j.kills || 0} kills • <b class="pos">${tk(j.prize)}</b></span></div>`).join("") || `<div class="empty">No results yet</div>`}</div><button class="btn org" data-act="close">Close</button>`);
+  modal(`${dhead(esc(m.title))}<div>${arr.map((j) => `<div class="prow" style="${j.uid === S.u.uid ? "color:#e08a00;font-weight:700" : ""}"><span>${j.rank ? medalE(j.rank) : "—"} ${esc(j.ign || j.username)}${(j.team || []).length ? `<br><small class="muted">+ ${esc(j.team.join(", "))}</small>` : ""}</span><span>${j.kills || 0} kills • <b class="pos">${tk(j.prize)}</b></span></div>`).join("") || `<div class="empty">No results yet</div>`}</div><button class="btn org" data-act="close">Close</button>`);
 }
 
 // ===================== JOIN =====================
 async function joinFlow(id) {
   const m = await getMatch(id); if (!m) return;
   if (S.joins[id]) return toast("You've already joined");
-  const fee = m.entryFee || 0;
+  const fee = m.entryFee || 0, mt = String(m.type || "Solo").toLowerCase(), mates = mt === "squad" ? 3 : mt === "duo" ? 1 : 0;
   modal(`${dhead(esc(m.title))}<div><div class="prow"><span class="muted">Entry fee</span><b>${fee ? tk(fee) : "FREE"}</b></div><div class="prow"><span class="muted">Your wallet</span><b>${tk(wallet())}</b></div></div>
-  <div class="lab">Free Fire in-game name</div><input id="jign" value="${esc(S.me?.ign || "")}" placeholder="Enter your in-game name">
+  <div class="lab">${mates ? "Your in-game name" : "Free Fire in-game name"}</div><input id="jign" maxlength="30" value="${esc(S.me?.ign || "")}" placeholder="Enter your in-game name">
+  ${mates ? `<div class="lab">${mates === 1 ? "Duo partner" : "Squad teammates"} (optional)</div><div style="display:flex;flex-direction:column;gap:10px">${Array.from({ length: mates }, (_, i) => `<input class="jmate" maxlength="30" placeholder="${mates === 1 ? "Partner's in-game name" : "Teammate " + (i + 1) + " in-game name"}">`).join("")}</div><p class="muted" style="margin-top:-4px">${mates === 1 ? "This is a Duo match. You can add your partner's name to play together in the custom room." : "This is a Squad match. You can add up to 3 teammates to play together in the custom room."} You take one slot and pay one entry fee.</p>` : ""}
   ${wallet() < fee ? `<p style="color:var(--red);font-weight:600">Not enough balance. Please add money first.</p><button class="btn org" data-act="go" data-v="deposit">Add Money</button>` : `<button class="btn green" id="jgo">Confirm &amp; Join</button>`}<button class="btn soft" data-act="close">Cancel</button>`);
   const go_ = $("#jgo"); if (!go_) return;
   go_.onclick = async () => {
     const ign = $("#jign").value.trim(); if (!ign) return toast("Enter your in-game name", "err");
+    const team = $$(".jmate").map((e) => e.value.trim()).filter(Boolean);
+    const names = [ign, ...team].map((x) => x.toLowerCase());
+    if (new Set(names).size !== names.length) return toast("Each player must have a different name", "err");
     go_.disabled = true;
     try {
       await runTransaction(db, async (tx) => {
@@ -903,7 +907,7 @@ async function joinFlow(id) {
         const fromB = Math.min(u.balance || 0, f), fromW = f - fromB;
         tx.update(uref, { balance: (u.balance || 0) - fromB, winBalance: (u.winBalance || 0) - fromW, ign });
         tx.update(mref, { joined: (mm.joined || 0) + 1 });
-        tx.set(jref, { matchId: id, uid: S.u.uid, username: u.username, ign, kills: 0, rank: 0, prize: 0, fee: f, createdAt: serverTimestamp() });
+        tx.set(jref, { matchId: id, uid: S.u.uid, username: u.username, ign, team, kills: 0, rank: 0, prize: 0, fee: f, createdAt: serverTimestamp() });
       });
       if (fee) await addDoc(collection(db, "transactions"), { uid: S.u.uid, type: "join", amount: -fee, note: `Joined match: ${m.title}`, createdAt: serverTimestamp() });
       toast("Joined successfully", "ok"); closeModal();
