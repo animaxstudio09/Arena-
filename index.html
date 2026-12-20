@@ -334,6 +334,16 @@ body.auth-on #app{padding-bottom:0;max-width:none}
 .ep-in:focus-within{border-color:var(--ind);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
 .ep-in input,.ep-in input:focus{border:0;background:transparent;box-shadow:none;padding:15px 0}
 .ep-save{background:linear-gradient(135deg,#7a5cf0,#4f46e5);box-shadow:0 14px 28px -10px rgba(79,70,229,.85);font-size:16px;padding:16px}
+/* ===== results ===== */
+.rhd{padding:14px 16px 0;font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
+.rlist{padding:8px 16px 0;display:flex;flex-direction:column;gap:6px}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f2f4fa;border-radius:12px;font-size:13.5px}
+.rrow.me{background:#fff3d6}
+.rrow .rk{width:34px;font-weight:800;color:#5457c9;font-size:15px}
+.rrow .rn{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .rkl{color:var(--mut);font-size:12px;white-space:nowrap}
+.rrow b{white-space:nowrap}
+.rc{cursor:default}
 </style>
 </head>
 <body>
@@ -530,7 +540,7 @@ const DEFAULT_SETTINGS = {
   notice: "", noticeEnabled: false, minDeposit: 20, minWithdraw: 50, withdrawFeePct: 0,
   appLogo: "", referEnabled: true, referBonus: 5, referMinDeposit: 50, bonusEnabled: true, bonusTiers: [],
   payments: { bkash: "", rocket: "", nagad: "" }, payOn: {}, ruleTexts: {}, rules: "",
-  maintenance: false,
+  maintenance: false, resultKeepHours: 10,
 };
 
 const { collection, doc, getDoc, getDocs, addDoc, query, where, orderBy, limit, onSnapshot, runTransaction, serverTimestamp, writeBatch } = F || {};
@@ -755,11 +765,29 @@ function mcard(m, i = 0) {
   ${m.status === "live" ? `<div class="foot live">Live • Match in progress</div>` : m.status === "completed" ? `<div class="foot end">Match ended</div>` : `<div class="foot">${ic("clock")} Starts in <b data-cd="${st}">${cdText(st)}</b></div>`}</div>`;
 }
 
+const medalE = (r) => (["🥇", "🥈", "🥉"][r - 1] || (r > 0 ? "#" + r : "—"));
+const sortRes = (a, b) => (a.rank || 999) - (b.rank || 999) || (b.kills || 0) - (a.kills || 0);
+const resRow = (j) => `<div class="rrow ${j.uid === S.u?.uid ? "me" : ""}"><span class="rk">${j.rank ? medalE(j.rank) : "—"}</span><span class="rn">${esc(j.ign || j.username)}</span><span class="rkl">${j.kills || 0} kills</span><b class="pos">${tk(j.prize)}</b></div>`;
+
 function rcard(m, i = 0) {
-  return `<div class="mc rc" data-act="result" data-v="${m.id}"><span class="rb">#${m.number || i + 1}</span>
-  <div class="mtop"><img src="${esc(matchImg(m, i))}" onerror="this.src='${ph("FF", i)}'"><div><b style="font-size:16px">${esc(m.title)}</b><span>${fmtDT(m.startTime)}</span></div></div>
+  const my = S.joins[m.id] || {};
+  return `<div class="mc rc"><span class="rb">#${m.number || i + 1}</span>
+  <div class="mtop" style="cursor:default"><img src="${esc(matchImg(m, i))}" onerror="this.src='${ph("FF", i)}'"><div><b style="font-size:16px">${esc(m.title)}</b><span>${fmtDT(m.startTime)}</span></div></div>
   ${statBoxes(m)}
-  <div class="rmeta"><span>${esc(m.type || "Solo")}</span><span>${esc(m.map || "Bermuda")}</span><span>${esc(m.version || "MOBILE")}</span></div></div>`;
+  <div class="rhd">Your result</div>
+  <div class="mstats" style="padding-top:8px"><div class="ms"><small>Rank</small><b>${my.rank ? "#" + my.rank : "—"}</b></div><div class="ms"><small>Kills</small><b>${my.kills || 0}</b></div><div class="ms"><small>Prize</small><b class="${my.prize > 0 ? "pos" : ""}">${tk(my.prize)}</b></div></div>
+  <div class="rhd">Top players</div>
+  <div class="rlist" id="rp-${m.id}"><div class="muted" style="text-align:center;padding:10px">Loading…</div></div>
+  <div class="macts" style="grid-template-columns:1fr;padding-top:12px"><button data-act="result" data-v="${m.id}">${ic("users")} View full result</button></div></div>`;
+}
+async function fillTop(arr) {
+  await Promise.all(arr.map(async (m) => {
+    let list;
+    try { const s = await getDocs(query(collection(db, "joins"), where("matchId", "==", m.id))); list = s.docs.map((d) => d.data()).sort(sortRes); }
+    catch { list = S.joins[m.id] ? [S.joins[m.id]] : []; }
+    const el = $("#rp-" + m.id); if (!el) return;
+    el.innerHTML = list.length ? list.slice(0, 5).map(resRow).join("") : `<div class="muted" style="text-align:center;padding:10px">No players</div>`;
+  }));
 }
 
 function matches({ modeId }) {
@@ -811,10 +839,12 @@ async function showParts(id) {
   modal(`${dhead(`Players (${arr.length})`)}<div>${arr.map((j, i) => `<div class="prow"><span>${i + 1}. ${esc(j.ign || j.username)}</span><span class="muted">@${esc(j.username)}</span></div>`).join("")}</div><button class="btn org" data-act="close">Close</button>`);
 }
 async function showResult(id) {
+  if (!S.joins[id]) return msgBox("Result locked", "Only players who joined this match can see its result.", "OK");
   const m = await getMatch(id); if (!m) return;
-  const s = await getDocs(query(collection(db, "joins"), where("matchId", "==", id)));
-  const arr = s.docs.map((d) => d.data()).sort((a, b) => (a.rank || 999) - (b.rank || 999) || (b.kills || 0) - (a.kills || 0));
-  modal(`${dhead(esc(m.title))}<div>${arr.map((j) => `<div class="prow" style="${j.uid === S.u.uid ? "color:#e08a00;font-weight:700" : ""}"><span>${j.rank ? "#" + j.rank : "—"} ${esc(j.ign || j.username)}</span><span>${j.kills || 0} kills • <b class="pos">${tk(j.prize)}</b></span></div>`).join("") || `<div class="empty">No results yet</div>`}</div><button class="btn org" data-act="close">Close</button>`);
+  let arr;
+  try { const s = await getDocs(query(collection(db, "joins"), where("matchId", "==", id))); arr = s.docs.map((d) => d.data()).sort(sortRes); }
+  catch { arr = [S.joins[id]]; }
+  modal(`${dhead(esc(m.title))}<div>${arr.map((j) => `<div class="prow" style="${j.uid === S.u.uid ? "color:#e08a00;font-weight:700" : ""}"><span>${j.rank ? medalE(j.rank) : "—"} ${esc(j.ign || j.username)}</span><span>${j.kills || 0} kills • <b class="pos">${tk(j.prize)}</b></span></div>`).join("") || `<div class="empty">No results yet</div>`}</div><button class="btn org" data-act="close">Close</button>`);
 }
 
 // ===================== JOIN =====================
@@ -861,15 +891,32 @@ function mymatches({ t = "upcoming" } = {}) {
 }
 acts.mmtab = (v) => { S.cur.p = { t: v }; render(); };
 
+const tgH = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+async function tgNotify(kind, d) {
+  try {
+    const c = (await getDoc(doc(db, "private", "telegram"))).data();
+    if (!c || !c.on || !c.token || !c.chatId) return;
+    const app = tgH(S.set.appName || "App");
+    const text = kind === "deposit"
+      ? `💰 <b>New Deposit Request</b> (${app})\n👤 User: <b>${tgH(d.username)}</b>\n💳 Method: ${tgH(d.method)}\n🧾 Trx ID: <code>${tgH(d.trxId)}</code>\n💵 Amount: <b>${d.amount} TK</b>`
+      : `💸 <b>New Withdraw Request</b> (${app})\n👤 User: <b>${tgH(d.username)}</b>\n💳 Method: ${tgH(d.method)}\n📱 Number: <code>${tgH(d.number)}</code>\n💵 Amount: <b>${d.amount} TK</b>\n🏷 Fee: ${d.fee} TK → Send: <b>${d.amount - d.fee} TK</b>`;
+    await fetch(`https://api.telegram.org/bot${encodeURIComponent(c.token)}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: c.chatId, text, parse_mode: "HTML" }) });
+  } catch (e) { console.warn("tg", e); }
+}
+function resultExpired(m) {
+  const h = Number(S.set.resultKeepHours ?? 10); if (!(h > 0)) return false;
+  const t = (toDate(m.resultAt) || toDate(m.startTime))?.getTime(); return !!t && Date.now() - t > h * 3600000;
+}
 function results({ modeId } = {}) {
   const mid = modeId || S.modes[0]?.id;
   view.innerHTML = head("Result", { back: false }) + `<div class="tabs">${S.modes.map((m) => `<button class="${m.id === mid ? "on" : ""}" data-act="rtab" data-v="${m.id}">${esc(m.name)}</button>`).join("")}</div><div class="list" id="ml"><div class="loader">Loading…</div></div>
   <button class="fab" data-act="support">${supIcon(38)}</button>`;
   if (!mid) return ($("#ml").innerHTML = `<div class="empty">No modes available</div>`);
   sub(onSnapshot(query(collection(db, "matches"), where("modeId", "==", mid)), (s) => {
-    const arr = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.status === "completed").sort((a, b) => (toDate(b.startTime) || 0) - (toDate(a.startTime) || 0));
+    const arr = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.status === "completed" && S.joins[m.id] && !resultExpired(m)).sort((a, b) => (toDate(b.startTime) || 0) - (toDate(a.startTime) || 0));
     const el = $("#ml"); if (!el) return;
-    el.innerHTML = arr.length ? arr.map((m, i) => rcard(m, i)).join("") : `<div class="empty">No results in this mode yet</div>`;
+    el.innerHTML = arr.length ? arr.map((m, i) => rcard(m, i)).join("") : `<div class="empty">No results yet.<br>Results of the matches you joined will appear here.</div>`;
+    fillTop(arr);
   }));
 }
 acts.rtab = (v) => { S.cur.p = { modeId: v }; render(); };
@@ -904,13 +951,17 @@ function deposit(p = {}) {
     const trx = $("#trx").value.trim().toUpperCase(), amount = Number($("#amt").value);
     if (trx.length < 6) return toast("Enter a valid transaction ID", "err");
     if (!(amount >= S.set.minDeposit)) return toast(`Minimum deposit is ${tk(S.set.minDeposit)}`, "err");
+    if (!/^[A-Z0-9_-]+$/.test(trx)) return toast("Transaction ID can only have letters and numbers", "err");
     $("#vgo").disabled = true;
     try {
-      const dup = await getDocs(query(collection(db, "deposits"), where("trxId", "==", trx), limit(1)));
-      if (!dup.empty) throw new Error("This transaction ID was already used");
-      await addDoc(collection(db, "deposits"), { uid: S.u.uid, username: S.me.username, method: m, trxId: trx, amount, status: "pending", createdAt: serverTimestamp() });
+      // one batch: reserving the Transaction ID fails if it was used before, so the same ID can never be used twice
+      const b = writeBatch(db);
+      b.set(doc(db, "trxUsed", trx), { uid: S.u.uid });
+      b.set(doc(collection(db, "deposits")), { uid: S.u.uid, username: S.me.username, method: m, trxId: trx, amount, status: "pending", createdAt: serverTimestamp() });
+      await b.commit();
+      tgNotify("deposit", { username: S.me.username, method: m, trx, amount });
       toast("Request sent. Awaiting verification", "ok"); back();
-    } catch (e) { toast(errMsg(e), "err"); $("#vgo").disabled = false; }
+    } catch (e) { toast((e.code || "").includes("permission") ? "This transaction ID was already used" : errMsg(e), "err"); $("#vgo").disabled = false; }
   };
 }
 acts.dm = (v) => { S.cur.p = { m: v }; render(); };
@@ -934,7 +985,7 @@ function withdraw() {
       b.update(doc(db, "users", S.u.uid), { winBalance: (S.me.winBalance || 0) - amount });
       b.set(doc(collection(db, "withdrawals")), { uid: S.u.uid, username: S.me.username, method, number, amount, fee: Math.round((amount * fee) / 100), status: "pending", createdAt: serverTimestamp() });
       b.set(doc(collection(db, "transactions")), { uid: S.u.uid, type: "withdraw", amount: -amount, note: `Withdraw request (${method})`, createdAt: serverTimestamp() });
-      await b.commit(); toast("Withdraw request sent", "ok"); back();
+      await b.commit(); tgNotify("withdraw", { username: S.me.username, method, number, amount, fee: Math.round((amount * fee) / 100) }); toast("Withdraw request sent", "ok"); back();
     } catch (e) { toast(errMsg(e), "err"); $("#wgo").disabled = false; }
   };
 }
@@ -989,13 +1040,20 @@ function edit() {
     try { photo = await readPhoto(f); mark(); pv(); toast("Photo ready. Tap Save Changes", "ok"); } catch (err) { toast(err.message, "err"); }
   };
   $("#esv").onclick = async () => {
-    const btn = $("#esv"); btn.disabled = true;
-    try {
-      const b = writeBatch(db);
-      b.update(doc(db, "users", S.u.uid), { ign: $("#eign").value.trim(), phone: $("#eph").value.trim(), avatar: av, photo });
-      b.set(doc(db, "profiles", S.u.uid), { avatar: av, photo }, { merge: true });
-      await b.commit(); toast("Saved", "ok"); back();
-    } catch (e) { toast(errMsg(e), "err"); btn.disabled = false; }
+    const btn = $("#esv"), ign = $("#eign").value.trim(), phone = $("#eph").value.trim();
+    if (phone && !/^[0-9+\-\s]{6,16}$/.test(phone)) return toast("Enter a valid phone number or leave it empty", "err");
+    btn.disabled = true;
+    const uref = doc(db, "users", S.u.uid), pref = doc(db, "profiles", S.u.uid), failed = [];
+    const commit = async (fn) => { const b = writeBatch(db); fn(b); await b.commit(); };
+    const must = async (label, fn) => { try { await commit(fn); } catch (e) { console.error(label, e); failed.push(label); } };
+    const soft = async (fn) => { try { await commit(fn); } catch (e) { console.error("profiles", e); } };
+    await must("name", (b) => b.update(uref, { ign, avatar: av }));
+    await soft((b) => b.set(pref, { avatar: av }, { merge: true }));
+    if (phone !== (me.phone || "")) await must("phone number", (b) => b.update(uref, { phone }));
+    if (photo !== (me.photo || "")) { await must("photo", (b) => b.update(uref, { photo })); await soft((b) => b.set(pref, { photo }, { merge: true })); }
+    btn.disabled = false;
+    if (!failed.length) { toast("Saved", "ok"); back(); }
+    else toast("Couldn't save your " + failed.join(" and ") + ". Please contact support", "err");
   };
 }
 
