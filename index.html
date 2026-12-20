@@ -147,6 +147,8 @@ body.auth-on #app{padding-bottom:0;max-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;background:#cdd1f2;border:1.5px solid #3b3f5c;border-radius:12px;padding:10px 18px;font-weight:600;font-size:14px;color:#1f2347;white-space:nowrap}
 .tabs button.on{background:var(--amber)}
+.tabs.eq{overflow-x:visible;gap:8px}
+.tabs.eq button{flex:1 1 0;min-width:0;padding:10px 4px;text-align:center}
 
 /* details */
 .dtitle{font-size:21px;font-weight:800;padding:4px 16px 14px}
@@ -881,7 +883,7 @@ async function joinFlow(id) {
 
 // ===================== MY MATCHES / RESULTS =====================
 function mymatches({ t = "upcoming" } = {}) {
-  view.innerHTML = head("My Matches", { back: false }) + `<div class="tabs">${[["upcoming", "Upcoming"], ["live", "Live"], ["completed", "Completed"]].map(([k, l]) => `<button class="${t === k ? "on" : ""}" data-act="mmtab" data-v="${k}">${l}</button>`).join("")}</div><div class="list" id="ml"><div class="loader">Loading…</div></div>
+  view.innerHTML = head("My Matches", { back: false }) + `<div class="tabs eq">${[["upcoming", "Upcoming"], ["live", "Live"], ["completed", "Completed"]].map(([k, l]) => `<button class="${t === k ? "on" : ""}" data-act="mmtab" data-v="${k}">${l}</button>`).join("")}</div><div class="list" id="ml"><div class="loader">Loading…</div></div>
   <button class="fab" data-act="support">${supIcon(38)}</button>`;
   Promise.all(Object.keys(S.joins).map(getMatch)).then((arr) => {
     const el = $("#ml"); if (!el) return;
@@ -898,9 +900,9 @@ async function tgNotify(kind, d) {
     if (!c || !c.on || !c.token || !c.chatId) return;
     const app = tgH(S.set.appName || "App");
     const text = kind === "deposit"
-      ? `💰 <b>New Deposit Request</b> (${app})\n👤 User: <b>${tgH(d.username)}</b>\n💳 Method: ${tgH(d.method)}\n🧾 Trx ID: <code>${tgH(d.trxId)}</code>\n💵 Amount: <b>${d.amount} TK</b>`
+      ? `💰 <b>New Deposit Request</b> (${app})\n👤 User: <b>${tgH(d.username)}</b>\n💳 Method: ${tgH(d.method)}\n🧾 Trx ID: <code>${tgH(d.trx ?? d.trxId)}</code>\n💵 Amount: <b>${d.amount} TK</b>`
       : `💸 <b>New Withdraw Request</b> (${app})\n👤 User: <b>${tgH(d.username)}</b>\n💳 Method: ${tgH(d.method)}\n📱 Number: <code>${tgH(d.number)}</code>\n💵 Amount: <b>${d.amount} TK</b>\n🏷 Fee: ${d.fee} TK → Send: <b>${d.amount - d.fee} TK</b>`;
-    await fetch(`https://api.telegram.org/bot${encodeURIComponent(c.token)}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: c.chatId, text, parse_mode: "HTML" }) });
+    await fetch(`https://api.telegram.org/bot${encodeURIComponent(c.token)}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: c.chatId, text, parse_mode: "HTML" }), keepalive: true });
   } catch (e) { console.warn("tg", e); }
 }
 function resultExpired(m) {
