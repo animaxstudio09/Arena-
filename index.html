@@ -2,154 +2,381 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0b18">
-<title>Admin Panel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f5f0fb">
+<title>Arena Tour</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap');
-:root{--bg:#0b0b18;--side:#10102a;--card:#16163a;--card2:#1e1e48;--line:rgba(255,255,255,.1);--p:#8b5cf6;--pink:#ff3d81;--amber:#ffb020;--cyan:#22d3ee;--green:#22c55e;--red:#ef4444;--txt:#f4f4ff;--mut:#9aa0c6;--grad:linear-gradient(135deg,#8b5cf6,#ff3d81 60%,#ffb020)}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:14px}
-button{font-family:inherit;cursor:pointer;border:0;color:inherit}
-input,select,textarea{font-family:inherit;color:var(--txt);background:#0d0d24;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;font-size:14px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--p)}
-select option{background:#16163a}
-textarea{min-height:80px;resize:vertical}
-.muted{color:var(--mut);font-size:13px}
-.btn{background:var(--grad);padding:10px 16px;border-radius:10px;font-weight:700}
-.btn.sm{padding:6px 12px;font-size:12px;border-radius:8px}
-.btn.ghost{background:var(--card2)}.btn.green{background:#16a34a}.btn.red{background:#dc2626}.btn.blue{background:#2563eb}.btn.amber{background:#d97706}
-.logo{font-family:'Rajdhani','Hind Siliguri';font-size:34px;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
-.logo small{display:block;font-size:11px;letter-spacing:5px;-webkit-text-fill-color:var(--mut)}
-.lg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.lbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:12px}
-#shell{display:flex;min-height:100vh}
-#side{width:230px;background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto;flex:none}
-#side .logo{padding:6px 10px 16px}
-#side button{background:none;text-align:left;padding:10px 12px;border-radius:10px;color:var(--mut);font-weight:600;display:flex;gap:10px;align-items:center}
-#side button:hover{background:var(--card)}
-#side button.on{background:rgba(139,92,246,.2);color:#fff}
-#side .bd{margin-left:auto;background:var(--pink);color:#fff;border-radius:999px;font-size:11px;padding:1px 8px}
-main{flex:1;min-width:0}
-header{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,11,24,.92);backdrop-filter:blur(8px);z-index:10}
-header h1{font-family:'Rajdhani','Hind Siliguri';font-size:24px;flex:1}
-#burger{display:none;background:var(--card2);width:38px;height:38px;border-radius:10px;font-size:18px}
-#page{padding:22px;display:flex;flex-direction:column;gap:18px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.sc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.sc small{color:var(--mut)}.sc b{display:block;font-size:28px;font-family:'Rajdhani';margin-top:4px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.sc[data-go]{cursor:pointer;position:relative;transition:.15s}.sc[data-go]:hover{border-color:var(--p)}.sc[data-go]:active{transform:scale(.97)}.sc[data-go]::after{content:"›";position:absolute;right:14px;top:10px;font-size:22px;color:var(--mut)}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.tools input,.tools select{width:auto;min-width:160px;flex:1}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:640px}
-th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-tr:hover td{background:rgba(255,255,255,.02)}
-.act{display:flex;gap:6px;flex-wrap:wrap}
-.st{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
-.st.pending{background:rgba(255,176,32,.2);color:var(--amber)}.st.approved,.st.paid,.st.done,.st.completed{background:rgba(34,197,94,.2);color:var(--green)}.st.rejected,.st.cancelled,.st.banned{background:rgba(239,68,68,.2);color:var(--red)}.st.live{background:rgba(239,68,68,.25);color:#ff8a8a}.st.upcoming{background:rgba(34,211,238,.2);color:var(--cyan)}.st.admin{background:rgba(139,92,246,.3);color:#c4b5fd}
-img.th{width:44px;height:44px;border-radius:10px;object-fit:cover}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}
-#modal.show{display:flex}
-.mbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:560px;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
-.mbox h3{font-size:19px}
-.fg{display:flex;flex-direction:column;gap:5px}
-.fg label{font-size:12px;color:var(--mut)}
-.fg.chk{flex-direction:row;align-items:center;gap:10px}.fg.chk input{width:20px;height:20px}
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fgrid .full{grid-column:1/3}
-.toast{position:fixed;top:16px;right:16px;background:#23234a;border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:300;font-weight:600}
-.toast.ok{border-color:var(--green)}.toast.err{border-color:var(--red)}
-.empty{text-align:center;color:var(--mut);padding:30px}
-.pos{color:var(--green)}.neg{color:var(--red)}
-@media(max-width:820px){
-  html,body{overflow-x:hidden;max-width:100vw}
-  #side{position:fixed;left:-290px;top:0;z-index:50;transition:.25s;width:270px}
-  #side.open{left:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
-  #side button{padding:13px 12px;font-size:15px}
-  #burger{display:block}
-  header{padding:10px 14px}
-  header h1{font-size:20px}
-  #who{display:none}
-  #page{padding:12px;gap:14px}
-  .fgrid{grid-template-columns:1fr}.fgrid .full{grid-column:1}
-  input,select,textarea{font-size:16px;padding:12px}
-  .btn{padding:12px 16px}
-  .btn.sm{padding:10px 12px;font-size:13px}
-  .tools input,.tools select{min-width:0;flex:1 1 130px;max-width:none!important;width:100%}
-  .tools .btn{flex:1 1 auto}
-  .cards{gap:10px}
-  .sc{padding:14px}.sc b{font-size:24px}
-  .panel{padding:14px}
-  .toast{left:12px;right:12px;top:10px;text-align:center}
-  .mbox{padding:16px;border-radius:18px}
-  .lbox{padding:22px}
-
-  /* tables become cards: no sideways scrolling */
-  .tw{overflow:visible}
-  .panel.tw{background:none;border:0;padding:0}
-  table{min-width:0}
-  table,thead,tbody,tr,td{display:block;width:100%}
-  thead{display:none}
-  tr{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-bottom:10px}
-  tr:hover td{background:none}
-  td{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
-  td::before{content:attr(data-label);color:var(--mut);font-size:12px;font-weight:600;flex:none;max-width:40%;padding-top:2px}
-  td .v{flex:1;min-width:0;text-align:right;overflow-wrap:anywhere}
-  td:last-child{border-bottom:0}
-  td.ac{display:block;padding:10px 0 8px;border-bottom:0}
-  td.ac::before{content:none}
-  td.ac:empty{display:none}
-  td.empty{display:block;text-align:center;border-bottom:0}
-  .act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .act .btn{width:100%}
-  td input.rk,td input.rr{width:100px!important;text-align:center}
-  tr .btn.ghost{background:#33336b}
-  .cpn{justify-content:flex-end}
-  img.th{width:52px;height:52px}
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#f5f0fb;--card:#fff;--ink:#232a4d;--mut:#8b90ab;--soft:#f0f2f9;--line:#e6e8f2;
+  --ind:#4f46e5;--indsoft:#e9ebfb;--org:#ff9500;--green:#22c55e;--red:#ef4444;--amber:#fbbf24;--dark:#2b3138;
+  --sh:0 8px 22px -10px rgba(70,55,130,.28);
 }
-.us-bar{display:flex;gap:10px;align-items:center}
-.us-search{position:relative;flex:1;min-width:0}
-.us-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mut);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
-.us-search input{padding-left:38px;height:42px}
-.us-count{font-size:12px;color:var(--mut);white-space:nowrap;background:var(--card);border:1px solid var(--line);padding:7px 11px;border-radius:999px}
-.ulist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px}
-.uc{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:.15s}
-.uc:hover{border-color:var(--p)}.uc:active{transform:scale(.99)}
-.uc-top{display:flex;align-items:center;gap:8px}
-.uc-av{width:36px;height:36px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none;text-transform:uppercase}
-.uc-nm{flex:1;min-width:0}
-.uc-nm b{display:block;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uc-nm span{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uc-ct{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uc-bal{display:flex;gap:8px}
-.uc-bal div{flex:1;min-width:0;background:rgba(0,0,0,.28);border-radius:9px;padding:6px 9px;font-size:11px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}
-.uc-bal b{font-size:13px;color:var(--txt)}
-.uc .btn.sm{padding:7px 12px;flex:none}
-.uc .st{font-size:11px;padding:2px 8px}
-.cpn{display:flex;align-items:center;gap:8px;margin-top:4px}
-.pm{display:flex;flex-direction:column;gap:12px}.panel b{font-size:15px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:'Montserrat',system-ui,sans-serif;font-size:14px;line-height:1.45}
+body{min-height:100vh}
+#app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:96px}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+input,select,textarea{font-family:inherit;color:var(--ink);background:#fff;border:1.2px solid #d9dcea;border-radius:14px;padding:14px;width:100%;font-size:15px;outline:none;transition:.15s}
+input::placeholder{color:#a3a8c0}
+input:focus,select:focus,textarea:focus{border-color:var(--ind);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.muted{color:var(--mut);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.pad{padding:0 16px}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sh)}
+.sec{font-size:20px;font-weight:800;margin:24px 16px 12px;text-transform:uppercase;letter-spacing:.3px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--ind);color:#fff;padding:14px 18px;border-radius:14px;font-weight:700;font-size:15px;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn.sm{width:auto;padding:10px 18px;font-size:13px;border-radius:999px}
+.btn.org{background:var(--org)}
+.btn.green{background:linear-gradient(135deg,#8bd94c,#22b573)}
+.btn.blue{background:linear-gradient(135deg,#19b5d9,#0b5ea8)}
+.btn.soft{background:var(--indsoft);color:#5457c9}
+.btn.gray{background:#dfe2ee;color:#9aa0b8}
+.btn:disabled{opacity:.7;pointer-events:none}
+.pos{color:#10a37f;font-weight:700}.neg{color:var(--red);font-weight:700}
+.loader{text-align:center;padding:50px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:44px 16px}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+
+/* auth */
+body.auth-on #app{padding-bottom:0;max-width:none}
+.auth{min-height:100vh;display:flex;flex-direction:column;background:#1a1a1c;max-width:480px;margin:0 auto}
+.a-head{position:relative;padding:calc(env(safe-area-inset-top) + 48px) 28px 40px;color:#fff;overflow:hidden;flex:1;min-height:36vh;background:linear-gradient(120deg,#26262a 0%,#1a1a1c 50%,#2a2a2f 100%)}
+.a-head:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 46%,transparent 62%)}
+.a-head>*{position:relative}
+.a-head.c{flex:none;min-height:0;text-align:center;padding-bottom:34px}
+.a-top{display:flex;align-items:center;min-height:40px;margin-bottom:34px}
+.a-head.c .a-top{justify-content:center}
+.a-back{position:absolute;left:-6px;top:0;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+.a-back svg{width:26px;height:26px;stroke-width:2.6}
+.bn{font-size:26px;font-weight:800;letter-spacing:2px;line-height:1}
+.bn b{font-weight:800;color:var(--org)}
+.a-head h1{font-size:30px;font-weight:700}
+.a-head p{margin-top:10px;font-size:16px;color:#e4e4ea}
+.a-sheet{background:#fff;color:#1c1c1e;border-radius:34px 34px 0 0;padding:28px 18px calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;gap:14px}
+.a-sheet h2{text-align:center;font-size:28px;font-weight:700;color:#5b5b60;margin-bottom:6px}
+.a-sheet input[type=text],.a-sheet input[type=email],.a-sheet input[type=password],.a-sheet input[type=tel],.a-sheet input:not([type]){border:1.2px solid #b4b4bb;border-radius:14px;padding:18px 16px;font-size:16px}
+.a-sheet input:focus{border-color:#1c1c1e;box-shadow:0 0 0 3px rgba(28,28,30,.1)}
+.a-chk{display:flex;gap:14px;align-items:center;font-size:14.5px;color:#2a2a2e;line-height:1.35;margin:4px 2px 6px;cursor:pointer}
+.a-chk input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;padding:0;border:1.6px solid #1c1c1e;border-radius:7px;background:#fff;display:grid;place-content:center;box-shadow:none!important}
+.a-chk input:checked{background:#1c1c1e}
+.a-chk input:checked:after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.a-btn{width:100%;background:#1c1c1e;color:#fff;border-radius:999px;padding:18px;font-size:17px;font-weight:700;margin-top:6px}
+.a-btn:active{transform:scale(.98)}.a-btn:disabled{opacity:.6}
+.a-link{color:#1c1c1e;font-size:14.5px;padding:8px;text-align:center}
+.a-link.r{text-align:right;padding:0 4px;margin-top:-2px}
+.a-link b{font-weight:700}
+
+/* header bar */
+.bar{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 16px) 12px 12px;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 80%,transparent)}
+.bar h1{font-size:19px;font-weight:700;flex:1;text-align:center;color:#3a3560}
+.bar.l h1{text-align:left;padding-left:14px}
+.bk,.bk0{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
+.bk svg{width:24px;height:24px;stroke-width:2.6}
+.bk.spin:active svg{transform:rotate(180deg);transition:.3s}
+
+/* nav */
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#f3eefb;border-top:1px solid rgba(120,100,180,.12);display:flex;justify-content:space-around;padding:8px 4px calc(env(safe-area-inset-bottom) + 10px);z-index:50;box-shadow:0 -8px 24px -14px rgba(70,55,130,.3)}
+#nav button{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0}
+#nav .ni{width:58px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:.2s}
+#nav .ni svg{width:23px;height:23px}
+#nav button.on .ni{background:#e2d9f6}
+#nav em{font-style:normal;font-size:12px;font-weight:500;color:#4a4a68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#nav button.on em{font-weight:800;color:#111}
+
+/* home */
+.banners{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.banners::-webkit-scrollbar{display:none}
+.banners img{flex:none;width:100%;scroll-snap-align:center;aspect-ratio:16/8.4;object-fit:cover;display:block}
+.sup{margin:16px 16px 0;display:flex;align-items:center;gap:12px;padding:14px}
+.sup .ic{position:relative;width:54px;height:54px;border-radius:50%;background:#fdf0c9;display:flex;align-items:center;justify-content:center;flex:none}
+.sup .ic:after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.sup .t{flex:1;font-weight:700;font-size:15px;line-height:1.25}
+.sup .t .muted{font-size:11.5px;font-weight:500;margin-top:3px}
+.sup .btn{background:var(--org);padding:11px 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 16px}
+.mode{border-radius:24px;background:#fff;padding:8px;box-shadow:var(--sh);position:relative;cursor:pointer;transition:.15s}
+.mode:active{transform:scale(.98)}
+.mode img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:18px}
+.mode .tag{position:absolute;right:16px;top:16px;background:#ff4d8d;color:#fff;border-radius:12px;padding:4px 12px;font-size:12px;font-weight:700}
+.mode .in{padding:12px 6px 8px}
+.mode .in b{display:block;font-size:16px;font-weight:800;text-transform:uppercase}
+.mode .in span{font-size:12.5px;color:var(--mut)}
+.fab{position:fixed;right:max(16px,calc(50% - 224px));bottom:104px;width:58px;height:58px;border-radius:20px;background:#ece5fa;z-index:40;box-shadow:0 10px 22px -8px rgba(70,55,130,.5);display:flex;align-items:center;justify-content:center}
+
+/* match card */
+.list{padding:0 16px;display:flex;flex-direction:column;gap:18px}
+.mc{background:#fff;border-radius:26px;overflow:hidden;position:relative;box-shadow:var(--sh)}
+.mc .num{position:absolute;right:18px;top:16px;background:#e8eefb;color:#4a5a8c;border-radius:999px;padding:5px 16px;font-size:13px;font-weight:700}
+.mtop{display:flex;gap:14px;padding:30px 16px 14px;align-items:center;cursor:pointer}
+.mtop img{width:76px;height:76px;border-radius:18px;object-fit:cover;flex:none}
+.mtop b{font-size:19px;font-weight:800;display:block;color:#232a4d;line-height:1.2}
+.mtop span{font-size:13px;color:#9096b0;font-weight:500}
+.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
+.ms{background:#f2f4fa;border-radius:16px;text-align:center;padding:12px 4px}
+.ms small{display:block;font-size:10.5px;color:#7c829e;letter-spacing:.4px;text-transform:uppercase;font-weight:600}
+.ms b{font-size:17px;font-weight:800}
+.mchips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 16px 0}
+.mchips span{background:#f2f4fa;border-radius:14px;text-align:center;padding:12px 4px;font-size:14px;font-weight:500;color:#4a5070}
+.mprog{padding:14px 16px 4px;display:flex;gap:14px;align-items:center}
+.mprog .bx{flex:1}
+.pbar{height:7px;background:#e4e8f2;border-radius:9px;overflow:hidden;margin-bottom:7px}
+.pbar i{display:block;height:100%;background:#ff8a1f;border-radius:9px}
+.mprog .row{font-size:12.5px;color:#6a7090}
+.mprog .row b{color:#111;font-size:13.5px}
+.mprog .btn{width:auto;min-width:138px;padding:14px 18px;border-radius:16px;font-size:16px}
+.macts{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px 16px}
+.macts button{background:#eaedfb;color:#5457c9;border-radius:16px;padding:14px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.foot{background:var(--dark);color:#fff;padding:14px;text-align:center;font-weight:700;font-size:13.5px;letter-spacing:.6px;display:flex;align-items:center;justify-content:center;gap:10px;text-transform:uppercase}
+.foot b{font-weight:800}
+.foot.live{background:#e5484d;animation:pulse 1.4s infinite}
+.foot.end{background:#6c7188}
+@keyframes pulse{50%{opacity:.8}}
+/* result card */
+.rc{cursor:pointer;padding-bottom:18px}
+.rc .rb{position:absolute;right:0;top:0;background:#84cc16;color:#fff;font-weight:800;font-size:14px;padding:6px 14px 8px 18px;border-radius:0 0 0 16px}
+.rc .mtop{padding-top:26px}
+.rc .mtop span{color:#cf8a5a}
+.rc .ms{background:#fff;box-shadow:0 4px 14px -4px rgba(70,55,130,.28)}
+.rmeta{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:14px 16px 0;font-size:14px;color:#555b78}
+
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 16px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:#cdd1f2;border:1.5px solid #3b3f5c;border-radius:12px;padding:10px 18px;font-weight:600;font-size:14px;color:#1f2347;white-space:nowrap}
+.tabs button.on{background:var(--amber)}
+
+/* details */
+.dtitle{font-size:21px;font-weight:800;padding:4px 16px 14px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.info div{background:#fff;border-radius:16px;padding:13px 14px;font-size:12.5px;color:var(--mut);font-weight:500;box-shadow:var(--sh)}
+.info b{display:block;font-size:15px;color:var(--ink);margin-top:2px;font-weight:700}
+.info.pr b{color:#e08a00}
+.hd{font-size:17px;font-weight:800;margin:22px 16px 12px}
+.room{margin:14px 16px 0;border:1.6px dashed #f0a21a;border-radius:16px;padding:14px;background:#fff6e2}
+.rules{margin:0 16px;white-space:pre-wrap;line-height:1.75;color:#3a4062;background:#fff;border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.sticky{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(rgba(245,240,251,0),var(--bg) 40%);z-index:30}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px 0}
+
+/* wallet */
+.wcard{margin:4px 16px 0;border-radius:26px;padding:22px;background:#2f3550;color:#fff;box-shadow:0 14px 28px -14px rgba(47,53,80,.8)}
+.wcard small{opacity:.75;font-weight:500}
+.wcard .big{font-size:36px;font-weight:800;margin:2px 0 16px}
+.wsub{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wsub div{background:rgba(255,255,255,.1);border-radius:14px;padding:11px 13px;font-size:12px;opacity:.95}
+.wsub b{display:block;font-size:16px;font-weight:700;margin-top:2px}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.menu{margin:0 16px;display:flex;flex-direction:column;gap:12px}
+.menu button{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:13px 14px;text-align:left;font-weight:600;width:100%;box-shadow:var(--sh)}
+.menu button .ic{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+.menu button .ch{margin-left:auto;color:#aab0c8}
+.menu button.danger{color:var(--red)}
+
+/* profile */
+.phead{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 16px 18px}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 18px}
+.pstats .ms{background:#fff;box-shadow:var(--sh)}
+
+/* deposit */
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 14px}
+.pay button{background:#fff;border:2px solid transparent;border-radius:16px;padding:14px 6px;font-weight:700;box-shadow:var(--sh)}
+.pay button.on{border-color:var(--ind);color:var(--ind)}
+.dbox{margin:0 16px;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;color:#fff}
+.dbox.bkash{background:#d6146c}.dbox.rocket{background:#8a2a9b}.dbox.nagad{background:#f26a21}
+.dbox input{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.3);color:#fff}
+.dbox input::placeholder{color:rgba(255,255,255,.7)}
+.steps{display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.5}
+.steps div{display:flex;gap:10px}
+.steps i{flex:none;width:22px;height:22px;border-radius:50%;background:#fff;color:#222;font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.numrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:rgba(0,0,0,.22);border-radius:12px;padding:10px 12px}
+.numrow b{font-size:19px;color:#ffe066;letter-spacing:.5px}
+.numrow button{background:#22c55e;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center;color:#fff}
+
+.numrow b,.sel{-webkit-user-select:text;user-select:text}
+
+/* leaderboard */
+.podium{margin:0 16px 18px;display:flex;align-items:flex-end;justify-content:space-around;padding:24px 8px 20px;text-align:center}
+.podium .c{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;max-width:31%}
+.podium .c.f{transform:translateY(-6px)}
+.podium .c b{word-break:break-word;font-weight:800}
+.podium .c .tkv{font-size:12px;color:var(--mut)}
+.podium .c.f .tkv{color:#14b8a6;font-weight:600}
+.rank{padding:3px 14px;border-radius:999px;font-weight:800;font-size:12px;color:#fff}
+.medal{border-radius:50%;background:#fff;border:1.5px solid #e4e6f0;display:flex;align-items:center;justify-content:center}
+.lrow{display:flex;align-items:center;gap:14px;background:#e9ebf5;border-radius:18px;padding:11px 16px}
+.lrow .r{color:#5457c9;font-weight:800;width:32px}
+.lrow .n{flex:1;font-weight:700}.lrow .v{color:#14b8a6;font-weight:800}
+.lrow.me{background:#fff3d6}
+
+.st{padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.st.pending{background:#fff1d1;color:#c07a00}
+.st.approved,.st.paid,.st.done,.st.completed{background:#dcf7e6;color:#13994d}
+.st.rejected,.st.cancelled{background:#fde2e2;color:#d23c3c}
+.tx{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tx>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.tx>:last-child{flex:none;white-space:nowrap;text-align:right;font-weight:800;font-size:15px}
+.tx>span.st{font-size:11.5px;font-weight:700}
+
+/* dialogs */
+#modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(20,20,30,.5);padding:20px}
+#modal.show{display:flex}
+.mbox{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:20px;max-height:86vh;overflow:auto;animation:pop .2s ease;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px -16px rgba(0,0,0,.5)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.dh{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}
+.di{width:32px;height:32px;border-radius:50%;background:var(--org);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;font-style:italic;flex:none;font-family:Georgia,serif}
+.dl{border:0;border-top:1px solid #ececf4;margin:-4px 0 0}
+.dt{font-size:14.5px;line-height:1.7;white-space:pre-wrap;color:#2b2f45}
+.mbox.dark{background:#3a3e52;color:#fff;text-align:center;align-items:center;padding:26px 22px 22px}
+.mbox.dark h3{font-size:20px;font-weight:700;line-height:1.35}
+.mbox.dark p{color:#e3e5f2;line-height:1.75;font-size:14.5px}
+.mbox.dark .btn{background:#4b3fe0;border-radius:18px;padding:17px}
+.lab{font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:-6px}
+.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}
+.avgrid .av{cursor:pointer;opacity:.45;transition:.15s}.avgrid .av.on{opacity:1;outline:3px solid var(--ind);outline-offset:2px}
+#toasts{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;width:calc(100% - 28px);max-width:440px}
+.toast{background:var(--dark);color:#fff;padding:13px 16px;border-radius:14px;font-weight:600;font-size:14px;box-shadow:0 12px 30px #0006;transition:.3s;border-left:4px solid #8b90ab}
+.toast.ok{border-left-color:var(--green)}.toast.err{border-left-color:var(--red)}.toast.out{opacity:0;transform:translateY(-10px)}
+.setup{padding:30px 22px;line-height:1.8}
+/* ===== developer profile ===== */
+.dev-page{--bg-app:#08080c;--text-muted:#9aa0c6}
+.bangla-text{font-family:'Hind Siliguri','Montserrat',sans-serif}
+.dev-banner { background: url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80') center/cover; border-radius: 20px; position: relative; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.9); margin-bottom: 20px;}
+.dev-banner::before { content: ''; position: absolute; top:0; left:0; right:0; bottom:0; background: linear-gradient(135deg, rgba(8, 8, 12, 0.95) 0%, rgba(255, 0, 60, 0.1) 100%); backdrop-filter: blur(8px); z-index: 1;}
+.dev-banner::after { content: ''; position: absolute; top: 2px; left: 2px; right: 2px; bottom: 2px; border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 18px; z-index: 2; pointer-events: none; }
+.dev-content { position: relative; z-index: 3; padding: 40px 20px 30px; display: flex; flex-direction: column; align-items: center; color:#fff;}
+.dev-img-wrap { position: relative; width: 140px; height: 140px; margin: 0 auto 20px; }
+.dev-img-wrap::before { content: ''; position: absolute; top: -6px; left: -6px; right: -6px; bottom: -6px; border-radius: 50%; background: linear-gradient(45deg, #FFD700, #ff003c, #00d2ff, #FFD700); background-size: 400%; z-index: 1; animation: gradientSpin 4s linear infinite; box-shadow: 0 0 30px rgba(255,215,0,0.4); }
+@keyframes gradientSpin { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.dev-img-wrap::after { content: ''; position: absolute; top: 3px; left: 3px; right: 3px; bottom: 3px; border-radius: 50%; background: var(--bg-app); z-index: 2; }
+.dev-img { position: relative; z-index: 3; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid transparent; }
+.dev-verified { position: absolute; bottom: 5px; right: 5px; background: #1DA1F2; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; z-index: 4; border: 3px solid var(--bg-app); box-shadow: 0 0 15px rgba(29,161,242,0.6);}
+.dev-name { font-size: 2rem; color: #fff; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 15px rgba(255,215,0,0.5); margin-bottom: 5px; background: linear-gradient(to right, #FFF, #FFD700); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.dev-badge { background: linear-gradient(90deg, rgba(255,215,0,0.1), rgba(255,0,60,0.1)); border: 1px solid rgba(255,215,0,0.4); color: #FFD700; font-size: 0.8rem; padding: 6px 20px; border-radius: 20px; letter-spacing: 2px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase; box-shadow: 0 0 15px rgba(255,215,0,0.2);}
+.dev-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 30px 0; width: 100%;}
+.dev-stat-box { background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.5) 100%); border: 1px solid rgba(255,255,255,0.1); padding: 18px 5px; border-radius: 16px; backdrop-filter: blur(10px); transition: 0.3s; text-align: center;}
+.dev-stat-box:hover { border-color: #FFD700; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(255,215,0,0.15); }
+.dev-stat-val { font-size: 1.4rem; font-weight: 800; color: #fff; }
+.dev-stat-val span { color: #FFD700; }
+.dev-stat-lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-top: 5px;}
+.dev-desc-box { background: rgba(0,0,0,0.6); padding: 25px 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 25px; width: 100%; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);}
+.dev-desc-text { font-size: 0.95rem; color: #e0e0e0; line-height: 1.8; text-align: center; margin-bottom: 15px;}
+.dev-services { list-style: none; text-align: left; padding: 0 10px; font-size: 0.9rem; color: #ccc;}
+.dev-services li { margin-bottom: 12px; display: flex; align-items: center; gap: 12px; font-weight: 500;}
+.dev-services li i { color: #00e676; font-size: 1rem; background: rgba(0,230,118,0.1); padding: 6px; border-radius: 50%; border: 1px solid rgba(0,230,118,0.3); width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; flex:none;}
+.contact-btn { background: linear-gradient(45deg, #128C7E, #25D366); color: white; border: none; padding: 18px 20px; border-radius: 16px; font-size: 1.1rem; font-weight: 700; width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-transform: uppercase; letter-spacing: 1px; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.2);}
+.contact-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); transform: skewX(-20deg); animation: shineBtn 2.5s infinite;}
+@keyframes shineBtn { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
+.contact-btn:active { transform: scale(0.95); }
+
+/* ===== loading screen ===== */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#2b1a66 0%,#130d2e 48%,#07060f 100%);color:#fff;overflow:hidden;transition:opacity .6s ease,transform .6s ease,visibility .6s}
+#splash.out{opacity:0;visibility:hidden;transform:scale(1.08)}
+.sp-grid{position:absolute;inset:-20% -20% 0;background-image:linear-gradient(rgba(139,92,246,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.2) 1px,transparent 1px);background-size:42px 42px;transform:perspective(380px) rotateX(62deg) translateY(30%);transform-origin:50% 100%;-webkit-mask:linear-gradient(transparent,#000 55%);mask:linear-gradient(transparent,#000 55%);animation:gridMove 3s linear infinite;opacity:.75}
+@keyframes gridMove{to{background-position:0 42px}}
+#sp-dots{position:absolute;inset:0;pointer-events:none}
+#sp-dots i{position:absolute;bottom:-10px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#ff3d81;box-shadow:0 0 10px #ff3d81;opacity:0;animation:rise var(--t) linear var(--d) infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-105vh);opacity:0}}
+.sp-stage{position:relative;width:190px;height:190px;display:grid;place-items:center;z-index:1}
+.sp-wave{position:absolute;inset:20px;border-radius:50%;border:2px solid rgba(255,61,129,.55);animation:spWave 2.4s ease-out infinite}
+.sp-wave:nth-child(2){animation-delay:.8s}.sp-wave:nth-child(3){animation-delay:1.6s}
+@keyframes spWave{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.sp-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 40%,#8b5cf6 60%,#ff3d81 80%,#ffb020 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spSpin 1.3s linear infinite}
+.sp-ring.b{inset:14px;animation-duration:2.6s;animation-direction:reverse;opacity:.6;background:conic-gradient(from 90deg,transparent 0 55%,#22d3ee 100%)}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+#sp-logo{position:relative;width:112px;height:112px;border-radius:30px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.18),0 0 46px rgba(255,61,129,.55);animation:spBob 2.2s ease-in-out infinite;background:#1b1240}
+#sp-logo img,#sp-logo svg{width:100%;height:100%;object-fit:cover;display:block}
+#sp-logo::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:spSweep 2.2s ease-in-out infinite}
+@keyframes spSweep{0%{left:-70%}60%,100%{left:140%}}
+@keyframes spBob{50%{transform:translateY(-7px) scale(1.03)}}
+#sp-name{margin-top:26px;font-size:30px;font-weight:800;letter-spacing:6px;text-transform:uppercase;text-align:center;padding:0 20px;background:linear-gradient(90deg,#fff 0%,#ffb020 30%,#ff3d81 55%,#8b5cf6 80%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:spName 3s linear infinite;z-index:1}
+@keyframes spName{to{background-position:-250% 0}}
+#sp-tag{margin-top:8px;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#b9b2e8;z-index:1;text-align:center;padding:0 20px}
+.sp-load{margin-top:38px;width:min(72%,290px);z-index:1}
+.sp-track{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+#sp-bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#ff3d81,#ffb020);box-shadow:0 0 16px #ff3d81;position:relative;overflow:hidden}
+#sp-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:spShim 1s linear infinite}
+@keyframes spShim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.sp-meta{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:#b9b2e8;font-weight:600}
+#sp-pct{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ===== VIP glowing balance board ===== */
+.wcard.vip{position:relative;overflow:hidden;background:linear-gradient(135deg,#150d2e 0%,#2d1b5e 48%,#4a1d6b 100%);border:1px solid rgba(255,208,102,.5);box-shadow:0 18px 40px -14px rgba(139,92,246,.8),0 0 26px rgba(255,176,32,.28);animation:vipGlow 3s ease-in-out infinite}
+.wcard.vip::before{content:"";position:absolute;top:-90px;right:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,32,.38),transparent 65%)}
+.wcard.vip::after{content:"";position:absolute;top:0;left:-60%;width:38%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent);transform:skewX(-20deg);animation:vipSweep 4.5s ease-in-out infinite;pointer-events:none}
+.wcard.vip>*{position:relative;z-index:1}
+.wcard.vip small{color:#ffd36a;opacity:1;font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:11.5px}
+.wcard.vip .big{font-size:40px;letter-spacing:.5px;background:linear-gradient(90deg,#fff 0%,#ffd36a 50%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(255,200,80,.55));animation:vipText 4s linear infinite}
+.wcard.vip .wsub div{background:rgba(255,255,255,.07);border:1px solid rgba(255,208,102,.28);color:#e9e3ff}
+.wcard.vip .wsub b{color:#fff}
+.wcard.vip>.vip-tag{position:absolute;top:16px;right:16px;z-index:2;background:linear-gradient(135deg,#ffd36a,#ff9f1c);color:#3b2400;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:5px 12px;border-radius:999px;box-shadow:0 0 16px rgba(255,176,32,.7)}
+@keyframes vipGlow{50%{box-shadow:0 18px 44px -12px rgba(255,61,129,.7),0 0 40px rgba(255,176,32,.5)}}
+@keyframes vipSweep{0%{left:-60%}55%,100%{left:140%}}
+@keyframes vipText{to{background-position:-200% 0}}
+/* ===== edit profile ===== */
+.ep-hero{margin:4px 16px 0;text-align:center;padding:26px 16px 20px;background:linear-gradient(180deg,#e9e3fb 0%,#fff 75%)}
+.ep-av{position:relative;width:132px;height:132px;margin:0 auto;border-radius:50%;padding:6px;background:conic-gradient(from 0deg,#8b5cf6,#ff3d81,#ffb020,#8b5cf6);box-shadow:0 14px 32px -10px rgba(139,92,246,.7)}
+#ph-pv{width:100%;height:100%}
+#ph-pv .av{width:100%!important;height:100%!important;border:4px solid #fff;box-shadow:none;font-size:56px!important}
+.ep-cam{position:absolute;right:-2px;bottom:2px;width:42px;height:42px;border-radius:50%;background:var(--ind);color:#fff;border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px -4px rgba(79,70,229,.7)}
+.ep-cam:active{transform:scale(.92)}
+.ep-name{font-size:21px;font-weight:800;margin:16px 0 4px}
+.ep-rm{margin-top:12px;color:var(--red);font-weight:700;font-size:13px;padding:8px 18px;border-radius:999px;background:#fde2e2}
+.ep-card{margin:14px 16px 0}
+.ep-t{font-size:12.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
+.ep-card .avgrid{gap:12px 8px}
+.ep-f{margin-bottom:16px}.ep-f:last-child{margin-bottom:0}
+.ep-f label{display:block;font-size:12.5px;font-weight:700;color:#5a6080;margin-bottom:7px}
+.ep-in{display:flex;align-items:center;gap:10px;background:var(--soft);border:1.4px solid transparent;border-radius:14px;padding:0 14px;transition:.15s}
+.ep-in svg{color:var(--ind)}
+.ep-in:focus-within{border-color:var(--ind);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.ep-in input,.ep-in input:focus{border:0;background:transparent;box-shadow:none;padding:15px 0}
+.ep-save{background:linear-gradient(135deg,#7a5cf0,#4f46e5);box-shadow:0 14px 28px -10px rgba(79,70,229,.85);font-size:16px;padding:16px}
 </style>
 </head>
 <body>
-<div id="login" class="lg" style="display:none">
-  <form id="lf" class="lbox">
-    <div class="logo">Arena Tour <small>ADMIN PANEL</small></div>
-    <input id="le" type="email" placeholder="Admin email" required>
-    <input id="lp" type="password" placeholder="Password" required>
-    <button class="btn" type="submit">Login</button>
-    <p class="muted" id="lm"></p>
-  </form>
+<div id="app">
+  <div id="view"><div class="loader">Loading…</div></div>
+  <nav id="nav" style="display:none"></nav>
 </div>
-<div id="shell" style="display:none">
-  <aside id="side"></aside>
-  <main>
-    <header><button id="burger">☰</button><h1 id="ptitle">Dashboard</h1><span class="muted" id="who"></span></header>
-    <section id="page"></section>
-  </main>
+<template id="emblem"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".6" stop-color="#ff3d81"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><rect width="100" height="100" fill="url(#eg)"/><polygon points="50,14 82,32 82,68 50,86 18,68 18,32" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M54 24L34 54h14l-4 22 22-32H52z" fill="#fff"/></svg></template>
+<div id="splash">
+  <div class="sp-grid"></div><div id="sp-dots"></div>
+  <div class="sp-stage"><span class="sp-wave"></span><span class="sp-wave"></span><span class="sp-wave"></span><span class="sp-ring"></span><span class="sp-ring b"></span><div id="sp-logo"></div></div>
+  <div id="sp-name">Arena Tour</div>
+  <div id="sp-tag">Fight. Win. Repeat.</div>
+  <div class="sp-load"><div class="sp-track"><div id="sp-bar"></div></div><div class="sp-meta"><span id="sp-msg">Starting up…</span><span id="sp-pct">0%</span></div></div>
 </div>
+<script>
+(function () {
+  var lg = document.getElementById("sp-logo"), EM = document.getElementById("emblem").innerHTML;
+  window.__emblem = EM; lg.innerHTML = EM;
+  window.setSplashBrand = function (logo, name, tag) {
+    var l = document.getElementById("sp-logo"); if (!l) return;
+    if (logo) { var im = new Image(); im.onload = function () { l.innerHTML = ""; l.appendChild(im); }; im.src = logo; } else l.innerHTML = EM;
+    if (name) document.getElementById("sp-name").textContent = name;
+    if (tag) document.getElementById("sp-tag").textContent = tag;
+  };
+  try { window.setSplashBrand(localStorage.getItem("brand_logo"), localStorage.getItem("brand_name"), localStorage.getItem("brand_tag")); } catch (e) {}
+  var box = document.getElementById("sp-dots");
+  for (var i = 0; i < 16; i++) { var d = document.createElement("i"); d.style.setProperty("--x", Math.random() * 100 + "%"); d.style.setProperty("--d", Math.random() * 5 + "s"); d.style.setProperty("--t", 4 + Math.random() * 5 + "s"); d.style.setProperty("--s", 2 + Math.random() * 4 + "px"); box.appendChild(d); }
+  var ready = false, p = 0, t0 = Date.now(), MSG = [[0, "Starting up…"], [30, "Connecting to server…"], [60, "Loading matches…"], [85, "Almost ready…"], [100, "Let's play!"]];
+  window.splashReady = function () { ready = true; };
+  setTimeout(window.splashReady, 9000);
+  var timer = setInterval(function () {
+    var target = ready && Date.now() - t0 > 1800 ? 100 : 92;
+    p = Math.min(target, p + Math.max(0.3, (target - p) * 0.05));
+    var v = Math.floor(p), sp = document.getElementById("splash");
+    if (!sp) return clearInterval(timer);
+    document.getElementById("sp-bar").style.width = p + "%";
+    document.getElementById("sp-pct").textContent = v + "%";
+    for (var k = MSG.length - 1; k >= 0; k--) if (v >= MSG[k][0]) { document.getElementById("sp-msg").textContent = MSG[k][1]; break; }
+    if (p >= 100) { clearInterval(timer); setTimeout(function () { sp.classList.add("out"); setTimeout(function () { sp.remove(); }, 700); }, 250); }
+  }, 30);
+})();
+</script>
 <div id="modal"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -165,8 +392,10 @@ const firebaseConfig = {
   messagingSenderId: "820677867631",
   appId: "1:820677867631:web:a6c63d30f1310457d6759a"
 };
-const app = initializeApp(firebaseConfig), auth = A.getAuth(app), db = F.getFirestore(app);
-const { collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch, serverTimestamp, increment, Timestamp, getCountFromServer, limit } = F;
+const configured = !String(firebaseConfig.apiKey).startsWith("YOUR");
+const app = configured ? initializeApp(firebaseConfig) : null;
+const auth = configured ? A.getAuth(app) : null;
+const db = configured ? F.getFirestore(app) : null;
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -174,16 +403,34 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const tk = (n) => `${Math.round(Number(n || 0) * 100) / 100} TK`;
 const toDate = (t) => (t?.toDate ? t.toDate() : t ? new Date(t) : null);
 const p2 = (n) => String(n).padStart(2, "0");
-function fmtDT(t) {
-  const d = toDate(t); if (!d || isNaN(d)) return "";
-  let h = d.getHours(); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
-  return `${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()} ${p2(h)}:${p2(d.getMinutes())} ${ap}`;
-}
-const toLocalInput = (t) => { const d = toDate(t); return d ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}` : ""; };
-const toast = (m, t = "") => { const e = document.createElement("div"); e.className = "toast " + t; e.textContent = m; document.body.appendChild(e); setTimeout(() => e.remove(), 2800); };
 
-function copyText(text) {
-  text = String(text ?? ""); let ok = false;
+function fmtDT(t) {
+  const d = toDate(t);
+  if (!d || isNaN(d)) return "";
+  let h = d.getHours();
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()} at ${p2(h)}:${p2(d.getMinutes())} ${ap}`;
+}
+function cdText(ms) {
+  const diff = ms - Date.now();
+  if (diff <= 0) return "Started";
+  const s = Math.floor(diff / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return `${d > 0 ? d + "d:" : ""}${h}h:${m}m:${sec}s`;
+}
+function toast(msg, type = "") {
+  let box = $("#toasts");
+  if (!box) { box = document.createElement("div"); box.id = "toasts"; document.body.appendChild(box); }
+  const el = document.createElement("div");
+  el.className = "toast " + type; el.textContent = msg; box.appendChild(el);
+  setTimeout(() => el.classList.add("out"), 2600);
+  setTimeout(() => el.remove(), 3000);
+}
+async function copy(text) {
+  text = String(text ?? "");
+  let ok = false;
+  // 1) classic method first: works in app WebViews and non-HTTPS pages, and needs the tap to be fresh
   try {
     const t = document.createElement("textarea");
     t.value = text; t.setAttribute("readonly", "");
@@ -191,13 +438,84 @@ function copyText(text) {
     document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0, text.length);
     ok = document.execCommand("copy"); t.remove();
   } catch {}
-  if (ok) return toast("Copied: " + text, "ok");
-  (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast("Copied: " + text, "ok")).catch(() => toast("Couldn't copy. Press and hold the number to copy it", "err"));
+  // 2) modern clipboard API as a backup
+  if (!ok) { try { await navigator.clipboard.writeText(text); ok = true; } catch {} }
+  if (ok) toast("Copied", "ok"); else toast("Couldn't copy. Press and hold the text to copy it", "err");
 }
 
-// ---------- defaults ----------
-const METHODS = { bkash: "bKash", rocket: "Rocket", nagad: "Nagad" };
-const RULE_CATS = [["general", "General Rules"], ["match", "Match Rules"], ["deposit", "Deposit Rules"], ["withdraw", "Withdraw Rules"], ["referral", "Referral Rules"], ["bonus", "Bonus Rules"]];
+function splashReady() { window.splashReady?.(); }
+function applyBrand(s) {
+  const logo = s.appLogo || "", name = s.appName || "", tag = s.tagline || "";
+  try { localStorage.setItem("brand_logo", logo); localStorage.setItem("brand_name", name); localStorage.setItem("brand_tag", tag); } catch {}
+  window.setSplashBrand?.(logo, name, tag);
+  if (logo) { let l = $("#apple-icon"); if (!l) { l = document.createElement("link"); l.id = "apple-icon"; l.rel = "apple-touch-icon"; document.head.appendChild(l); } l.href = logo; }
+}
+
+// ---------- icons ----------
+const IC = {
+  back: '<path d="M15 18l-6-6 6-6"/>', chev: '<path d="M9 18l6-6-6-6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  game: '<path d="M6 12h4M8 10v4"/><circle cx="15" cy="13" r=".6"/><circle cx="18" cy="11" r=".6"/><rect x="2" y="6" width="20" height="12" rx="4"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
+  chart: '<path d="M5 20v-8M12 20V5M19 20v-6"/><path d="M3 20h18"/>',
+  user: '<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  wallet: '<path d="M3 7a2 2 0 012-2h12v2"/><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M16 13.5h2"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M8.2 13.9L7 23l5-3 5 3-1.2-9.1"/>',
+  receipt: '<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2V2z"/><path d="M8 7h8M8 12h8"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  bell: '<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>',
+  gift: '<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20V2H6.5A2.5 2.5 0 004 4.5z"/><path d="M20 17v5H6.5A2.5 2.5 0 014 19.5"/>',
+  send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+  out: '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3"/>',
+  users: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
+  up: '<path d="M7 17L17 7M7 7h10v10"/>', down: '<path d="M17 7L7 17M17 17H7V7"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 010-5H6M18 9h1.5a2.5 2.5 0 000-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1.2 1.2C7.8 18.5 7 20 7 22M14 14.7V17c0 .6.5 1 1.2 1.2 1 .3 1.8 1.8 1.8 3.8"/><path d="M18 2H6v7a6 6 0 0012 0z"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/>',
+  camera: '<path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/>',
+  refresh: '<path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 3v6h-6"/>',
+  code: '<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>',
+};
+const ic = (n) => `<svg class="i" viewBox="0 0 24 24">${IC[n] || ""}</svg>`;
+
+const supIcon = (s = 34) => `<svg width="${s}" height="${s}" viewBox="0 0 40 40"><path d="M7 22a13 13 0 0126 0" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="22" r="10.5" fill="#ffd45e"/><path d="M10.5 19c1-6 5-8.5 9.5-8.5S28.5 13 29.5 19c-4-1-8-3-10-4.5-1.5 2-5 4-9 4.5z" fill="#5b3a1e"/><circle cx="16.2" cy="23" r="1.4" fill="#3a2a1a"/><circle cx="23.8" cy="23" r="1.4" fill="#3a2a1a"/><path d="M16.5 27c1.8 1.6 5.2 1.6 7 0" fill="none" stroke="#3a2a1a" stroke-width="1.4" stroke-linecap="round"/><rect x="4.5" y="20" width="5" height="9" rx="2.5" fill="#4f46e5"/><rect x="30.5" y="20" width="5" height="9" rx="2.5" fill="#4f46e5"/><path d="M33 29c0 4-4 5.5-9 5.5" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+const lockArt = `<svg width="190" height="130" viewBox="0 0 200 140"><ellipse cx="104" cy="74" rx="82" ry="56" fill="#2b9c9a"/><path d="M70 66V50a32 32 0 0164 0v16" fill="none" stroke="#e8b01f" stroke-width="13"/><rect x="60" y="62" width="86" height="64" rx="14" fill="#ffc93c"/><circle cx="103" cy="88" r="8" fill="#7a5200"/><rect x="99" y="92" width="8" height="18" rx="3" fill="#7a5200"/><path d="M38 84l26 10v22c0 14-12 22-26 28-14-6-26-14-26-28V94z" fill="#2fbf71" stroke="#fff" stroke-width="3" transform="translate(4 -4)"/><path d="M30 112l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="112" width="72" height="26" rx="13" fill="#3b82f6"/><text x="138" y="131" font-size="17" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="700">****</text></svg>`;
+
+const medal = (n) => {
+  if (n === 1) return `<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fde9a2"/><path d="M20 14h24v12c0 7-5 12-12 12S20 33 20 26z" fill="#f5b81c"/><path d="M20 17h-6c0 6 3 10 7 11M44 17h6c0 6-3 10-7 11" fill="none" stroke="#e29a0c" stroke-width="3"/><rect x="29" y="38" width="6" height="8" fill="#e29a0c"/><rect x="22" y="46" width="20" height="5" rx="2" fill="#f5b81c"/><text x="32" y="30" font-size="12" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial">1</text></svg>`;
+  if (n === 2) return `<svg width="52" height="52" viewBox="0 0 64 64"><path d="M16 6l10 18M48 6L38 24" stroke="#e5a91a" stroke-width="8"/><circle cx="32" cy="38" r="20" fill="#f4c542"/><circle cx="32" cy="38" r="14" fill="#c9cbd4"/><text x="32" y="45" font-size="20" font-weight="800" fill="#2b2b3c" text-anchor="middle" font-family="Arial">2</text></svg>`;
+  return `<svg width="52" height="52" viewBox="0 0 64 64"><path d="M20 36l-8 24 14-6 6 8 6-24zM44 36l8 24-14-6-6 8-6-24z" fill="#c9c4e8"/><circle cx="32" cy="26" r="20" fill="#35a67a"/><circle cx="32" cy="26" r="15" fill="#fde7a0"/><text x="32" y="33" font-size="20" font-weight="800" fill="#1c6b4d" text-anchor="middle" font-family="Arial">3</text></svg>`;
+};
+
+const PAL = [["#7c3aed", "#ff3d81"], ["#0ea5e9", "#7c3aed"], ["#f59e0b", "#ef4444"], ["#10b981", "#0ea5e9"], ["#ec4899", "#f59e0b"], ["#6366f1", "#22d3ee"]];
+function ph(text = "", i = 0) {
+  const [a, b] = PAL[Math.abs(i) % PAL.length];
+  const t = esc(String(text).slice(0, 14));
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='400' height='300' fill='url(#g)'/><g opacity='.18' fill='none' stroke='#fff' stroke-width='3'><polygon points='200,40 260,75 260,145 200,180 140,145 140,75'/><polygon points='290,110 350,145 350,215 290,250 230,215 230,145'/><polygon points='110,110 170,145 170,215 110,250 50,215 50,145'/></g><text x='200' y='158' font-size='34' font-weight='800' fill='#fff' text-anchor='middle' font-family='Arial'>${t}</text></svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+const AVATARS = ["🦁", "🐯", "🐺", "🦅", "🐉", "🦂", "🐍", "🦈", "🔥", "💀", "👑", "⚡"];
+const AV_COL = ["#9333ea", "#3b82f6", "#ef4444", "#22c55e", "#f5b400", "#0d9488", "#6366f1", "#f97316", "#ec4899", "#8b5cf6", "#eab308", "#06b6d4"];
+const avatarOf = (u = {}, size = 44) => u.photo ? `<img class="av" src="${esc(u.photo)}" alt="" style="width:${size}px;height:${size}px;object-fit:cover">` : avatar(u.avatar || 0, size);
+function readPhoto(file) {
+  return new Promise((res, rej) => {
+    if (!file || !String(file.type).startsWith("image/")) return rej(new Error("Please choose an image file"));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const N = 200, c = document.createElement("canvas"); c.width = c.height = N;
+      const side = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, N, N);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.78));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Couldn't read this image. Try another one")); };
+    img.src = url;
+  });
+}
+const avatar = (i = 0, size = 44) => `<span class="av" style="width:${size}px;height:${size}px;font-size:${size * 0.52}px;background:${AV_COL[i % 12]}">${AVATARS[i % 12]}</span>`;
+
 const DEFAULT_RULES = {
   general: "1. Only one account per person is allowed. Multiple accounts will be banned.\n2. Hacking, cheating or using unfair tools results in a permanent ban.\n3. Never share your Room ID or password with anyone.\n4. The admin's decision is final in every dispute.",
   match: "1. Join before the timer ends. The Room ID and password appear shortly before the match starts.\n2. Use the same in-game name you entered when joining.\n3. Teaming up in solo matches is not allowed.\n4. Prizes are added to your winning balance after the result is verified.\n5. Entry fees are not refundable unless the match is cancelled by the admin.",
@@ -207,400 +525,561 @@ const DEFAULT_RULES = {
   bonus: "",
 };
 const DEFAULT_SETTINGS = {
-  appName: "Arena Tour", tagline: "Fight. Win. Repeat.", telegram: "https://t.me/", support: "https://t.me/",
+  appName: "Arena Tour", tagline: "Fight. Win. Repeat.",
+  telegram: "https://t.me/", support: "https://t.me/",
   notice: "", noticeEnabled: false, minDeposit: 20, minWithdraw: 50, withdrawFeePct: 0,
-  referEnabled: true, referBonus: 5, referMinDeposit: 50, bonusEnabled: true, bonusTiers: [],
-  payments: { bkash: "", rocket: "", nagad: "" }, payOn: {}, ruleTexts: {}, rules: "", maintenance: false,
+  appLogo: "", referEnabled: true, referBonus: 5, referMinDeposit: 50, bonusEnabled: true, bonusTiers: [],
+  payments: { bkash: "", rocket: "", nagad: "" }, payOn: {}, ruleTexts: {}, rules: "",
+  maintenance: false,
 };
-const S = { me: null, set: { ...DEFAULT_SETTINGS }, modes: [], page: "dashboard" };
-const page = $("#page");
-const loadSet = async () => (S.set = { ...DEFAULT_SETTINGS, ...((await getDoc(doc(db, "settings", "app"))).data() || {}) });
-const saveSet = async (o) => { await setDoc(doc(db, "settings", "app"), o, { merge: true }); await loadSet(); toast("Saved", "ok"); };
+
+const { collection, doc, getDoc, getDocs, addDoc, query, where, orderBy, limit, onSnapshot, runTransaction, serverTimestamp, writeBatch } = F || {};
+
+const S = { u: null, me: null, set: { ...DEFAULT_SETTINGS }, joins: {}, modes: [], hist: [], cur: { name: "home", p: {} }, authMode: "login", noticeShown: false };
+const view = $("#view"), nav = $("#nav"), modalEl = $("#modal"), appEl = $("#app");
+let unsubs = [], gUnsubs = [];
+const clean = () => { unsubs.forEach((f) => f && f()); unsubs = []; };
+const sub = (f) => { unsubs.push(f); return f; };
+const METHODS_ALL = { bkash: "bKash", rocket: "Rocket", nagad: "Nagad" };
 const pOn = (k, t) => S.set.payOn?.[k]?.[t] !== false;
-const ruleRaw = (k) => S.set.ruleTexts?.[k] ?? (k === "general" && S.set.rules ? S.set.rules : DEFAULT_RULES[k]) ?? "";
-function bonusFor(amount, tiers = []) { let b = 0; [...tiers].sort((x, y) => x.amt - y.amt).forEach((t) => { if (amount >= t.amt) b = t.bonus; }); return b; }
+const rule = (k) => {
+  const t = S.set.ruleTexts?.[k];
+  const v = t ?? (k === "general" && S.set.rules ? S.set.rules : DEFAULT_RULES[k]);
+  return String(v || "").replace(/\{bonus\}/g, S.set.referBonus).replace(/\{minDeposit\}/g, S.set.referMinDeposit);
+};
+const wallet = () => (S.me?.balance || 0) + (S.me?.winBalance || 0);
+const TABS = { wallet: ["wallet", "Wallet", "#14b8a6"], home: ["game", "Play", "#6d4fd8"], mymatches: ["list", "My Matches", "#f08a24"], results: ["chart", "Results", "#22a860"], profile: ["user", "Profile", "#7a5cd6"] };
+const STATUS = { pending: "Pending", approved: "Approved", paid: "Paid", rejected: "Rejected", completed: "Completed", cancelled: "Cancelled" };
 
-// ---------- helpers ----------
-const modalEl = $("#modal");
-function modal(html) { modalEl.innerHTML = `<div class="mbox">${html}</div>`; modalEl.classList.add("show"); modalEl.onmousedown = (e) => { if (e.target === modalEl) closeModal(); }; }
+setInterval(() => $$("[data-cd]").forEach((e) => (e.textContent = cdText(+e.dataset.cd))), 1000);
+
+// ---------- dialogs ----------
+function modal(html, cls = "") {
+  modalEl.innerHTML = `<div class="mbox ${cls}">${html}</div>`;
+  modalEl.classList.add("show");
+  modalEl.onclick = (e) => { if (e.target === modalEl) closeModal(); };
+}
 function closeModal() { modalEl.classList.remove("show"); modalEl.innerHTML = ""; }
-function fieldHtml(f, v) {
-  const val = v ?? f.def ?? "", lab = `<label>${f.label}</label>`; let inp = "";
-  if (f.type === "textarea") inp = `<textarea data-k="${f.k}" placeholder="${esc(f.ph || "")}" style="min-height:${f.h || 80}px">${esc(val)}</textarea>`;
-  else if (f.type === "select") inp = `<select data-k="${f.k}">${(f.opts || []).map((o) => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${String(ov) === String(val) ? "selected" : ""}>${esc(ol)}</option>`; }).join("")}</select>`;
-  else if (f.type === "checkbox") return `<div class="fg chk ${f.full ? "full" : ""}"><input type="checkbox" data-k="${f.k}" ${val === "" ? (f.def ? "checked" : "") : val ? "checked" : ""}><label>${f.label}</label></div>`;
-  else if (f.type === "datetime") inp = `<input type="datetime-local" data-k="${f.k}" value="${toLocalInput(v)}">`;
-  else inp = `<input type="${f.type || "text"}" data-k="${f.k}" value="${esc(val)}" placeholder="${esc(f.ph || "")}">`;
-  return `<div class="fg ${f.full ? "full" : ""}">${lab}${inp}</div>`;
-}
-function readFields(fields, root) {
-  const o = {};
-  fields.forEach((f) => {
-    const el = root.querySelector(`[data-k="${f.k}"]`);
-    o[f.k] = f.type === "checkbox" ? el.checked : f.type === "number" ? Number(el.value || 0) : f.type === "datetime" ? (el.value ? Timestamp.fromDate(new Date(el.value)) : null) : el.value.trim();
-  });
-  return o;
-}
-function formModal(title, fields, data = {}) {
-  return new Promise((res) => {
-    modal(`<h3>${title}</h3><div class="fgrid">${fields.map((f) => fieldHtml(f, data[f.k])).join("")}</div><div class="tools"><button class="btn" id="fm_ok">Save</button><button class="btn ghost" id="fm_no">Cancel</button></div>`);
-    $("#fm_no").onclick = () => { closeModal(); res(null); };
-    $("#fm_ok").onclick = () => { const out = readFields(fields, modalEl); closeModal(); res(out); };
-  });
-}
-const confirmBox = (msg) => new Promise((res) => { modal(`<h3>Are you sure?</h3><p>${msg}</p><div class="tools"><button class="btn red" id="c_y">Yes</button><button class="btn ghost" id="c_n">No</button></div>`); $("#c_y").onclick = () => { closeModal(); res(true); }; $("#c_n").onclick = () => { closeModal(); res(false); }; });
-const st = (s) => `<span class="st ${s}">${({ pending: "Pending", approved: "Approved", rejected: "Rejected", paid: "Paid", done: "Done", upcoming: "Upcoming", live: "Live", completed: "Completed", cancelled: "Cancelled" })[s] || s}</span>`;
-const sortDesc = (k) => (a, b) => (toDate(b[k])?.getTime() || 0) - (toDate(a[k])?.getTime() || 0);
-async function all(col, q) { return (await getDocs(q || collection(db, col))).docs.map((d) => ({ id: d.id, ...d.data() })); }
-const tx = (uid, amount, note, type = "admin") => ({ uid, type, amount, note, createdAt: serverTimestamp() });
+const dhead = (t) => `<div class="dh"><span class="di">i</span><span>${t}</span></div><hr class="dl">`;
+const msgBox = (title, body, btn = "Got it") => modal(`${dhead(title)}<div class="dt">${body}</div><button class="btn org" data-act="close">${btn}</button>`);
+const lockBox = () => modal(`${lockArt}<h3>Player list is locked</h3><p>You haven't joined this match yet, so the player list is hidden for fairness and security. Join the match to see every participant.</p><button class="btn" data-act="close">OK</button>`, "dark");
 
-// ---------- mobile: turn table rows into labelled cards ----------
-function mobilize() {
-  $$("table").forEach((t) => {
-    const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent.trim());
-    t.querySelectorAll("tbody tr").forEach((tr) => {
-      [...tr.children].forEach((td, i) => {
-        if (td.dataset.m) return;
-        td.dataset.m = "1";
-        if (td.colSpan > 1) return;
-        const l = heads[i];
-        if (!l) { td.classList.add("ac"); return; }
-        td.dataset.label = l;
-        const v = document.createElement("span"); v.className = "v";
-        while (td.firstChild) v.appendChild(td.firstChild);
-        td.appendChild(v);
-      });
-    });
-  });
+// ---------- routing ----------
+function go(name, p = {}) { S.hist.push(S.cur); S.cur = { name, p }; history.pushState(null, ""); render(); }
+function back() { S.cur = S.hist.pop() || { name: "home", p: {} }; render(); }
+function tab(name) { S.hist = []; S.cur = { name, p: {} }; render(); }
+window.addEventListener("popstate", () => { if (S.hist.length) back(); else history.pushState(null, ""); });
+
+function head(title, o = {}) {
+  const { back: b = true, left = false, right = "" } = o;
+  return `<div class="bar ${left ? "l" : ""}">${b ? `<button class="bk" data-act="back">${ic("back")}</button>` : `<span class="bk0"></span>`}<h1>${title}</h1>${right || `<span class="bk0"></span>`}</div>`;
 }
-new MutationObserver(mobilize).observe(document.body, { childList: true, subtree: true });
+
+function render() {
+  clean(); closeModal();
+  document.body.classList.remove("auth-on");
+  const r = routes[S.cur.name] || routes.home;
+  const isTab = !!TABS[S.cur.name];
+  nav.style.display = isTab ? "flex" : "none";
+  if (isTab) nav.innerHTML = Object.entries(TABS).map(([k, [i, l, c]]) => `<button class="${S.cur.name === k ? "on" : ""}" data-act="tab" data-v="${k}"><span class="ni" style="color:${c}">${ic(i)}</span><em>${l}</em></button>`).join("");
+  view.innerHTML = "";
+  r(S.cur.p || {});
+  window.scrollTo(0, 0);
+}
+
 document.addEventListener("click", (e) => {
-  const s = $("#side");
-  if (s.classList.contains("open") && !s.contains(e.target) && e.target.id !== "burger") s.classList.remove("open");
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const fn = acts[el.dataset.act];
+  if (fn) fn(el.dataset.v, el, e);
 });
 
-// ---------- auth ----------
-$("#lf").onsubmit = async (e) => {
-  e.preventDefault(); $("#lm").textContent = "";
-  try { await A.signInWithEmailAndPassword(auth, $("#le").value.trim(), $("#lp").value); } catch { $("#lm").textContent = "Login failed: wrong email or password"; }
-};
-A.onAuthStateChanged(auth, async (u) => {
-  if (!u) { $("#shell").style.display = "none"; $("#login").style.display = "flex"; return; }
-  const s = await getDoc(doc(db, "users", u.uid));
-  if (!s.exists() || s.data().role !== "admin") { await A.signOut(auth); $("#lm").textContent = "You are not an admin"; return; }
-  S.me = { id: u.uid, ...s.data() }; await loadSet();
-  $("#login").style.display = "none"; $("#shell").style.display = "flex"; $("#who").textContent = S.me.username;
-  S.modes = await all("modes"); buildSide(); nav(S.page);
-});
-
-const PAGES = {
-  dashboard: ["📊", "Dashboard"], users: ["👥", "Users"], matches: ["🎮", "Matches"], modes: ["🧩", "Game Modes"], deposits: ["💰", "Deposits"], withdrawals: ["💸", "Withdrawals"],
-  payments: ["💳", "Payment Methods"], bonus: ["🎁", "Deposit Bonus"], referrals: ["🤝", "Referrals"], rules: ["📜", "Rules"], banners: ["🖼️", "Banners"], notifications: ["🔔", "Notifications"], settings: ["⚙️", "Settings"],
-};
-function buildSide() {
-  $("#side").innerHTML = `<div class="logo">${esc(S.set.appName)}<small>ADMIN PANEL</small></div>` + Object.entries(PAGES).map(([k, [i, l]]) => `<button data-p="${k}">${i} ${l}</button>`).join("") + `<button id="lo" style="margin-top:auto;color:var(--red)">🚪 Logout</button>`;
-  $$("#side [data-p]").forEach((b) => (b.onclick = () => { nav(b.dataset.p); $("#side").classList.remove("open"); }));
-  $("#lo").onclick = () => A.signOut(auth);
-  $("#burger").onclick = () => $("#side").classList.toggle("open");
-}
-async function nav(p, f = null) {
-  S.page = p; S.pf = f; window.scrollTo(0, 0);
-  $$("#side [data-p]").forEach((b) => b.classList.toggle("on", b.dataset.p === p));
-  $("#ptitle").textContent = PAGES[p][1];
-  page.innerHTML = `<div class="empty">Loading…</div>`;
-  try { await pages[p](); } catch (e) { console.error(e); page.innerHTML = `<div class="empty">Error: ${esc(e.message)}</div>`; }
-}
-
-// ---------- generic CRUD ----------
-async function crud(col, cfg) {
-  const rows = (await all(col)).sort(cfg.sort || ((a, b) => (a.order || 0) - (b.order || 0)));
-  page.innerHTML = `<div class="tools"><button class="btn" id="add">➕ Add New</button></div><div class="panel tw"><table><thead><tr>${cfg.cols.map((c) => `<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>${rows.map((r) => `<tr>${cfg.cols.map((c) => `<td>${c.r ? c.r(r) : esc(r[c.k])}</td>`).join("")}<td><div class="act"><button class="btn sm blue" data-e="${r.id}">Edit</button><button class="btn sm red" data-d="${r.id}">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="9" class="empty">Nothing here yet</td></tr>`}</tbody></table></div>`;
-  $("#add").onclick = async () => { const v = await formModal(cfg.title, cfg.fields, cfg.defaults || {}); if (!v) return; if (cfg.req && !v[cfg.req]) return toast("Please fill in the " + cfg.req, "err"); await addDoc(collection(db, col), { ...v, ...(cfg.prep ? cfg.prep(v, rows, null) : {}), ...(cfg.onCreate ? cfg.onCreate() : {}) }); toast("Added", "ok"); await cfg.after?.(); nav(S.page); };
-  $$("[data-e]").forEach((b) => (b.onclick = async () => { const r = rows.find((x) => x.id === b.dataset.e), v = await formModal("Edit " + cfg.title, cfg.fields, r); if (!v) return; if (cfg.req && !v[cfg.req]) return toast("Please fill in the " + cfg.req, "err"); await updateDoc(doc(db, col, r.id), { ...v, ...(cfg.prep ? cfg.prep(v, rows, r) : {}) }); toast("Updated", "ok"); await cfg.after?.(); nav(S.page); }));
-  $$("[data-d]").forEach((b) => (b.onclick = async () => { if (!(await confirmBox("Delete this item?"))) return; await deleteDoc(doc(db, col, b.dataset.d)); toast("Deleted", "ok"); await cfg.after?.(); nav(S.page); }));
-}
-const modeCode = (n) => { const w = String(n || "").trim().toUpperCase().split(/\s+/).filter(Boolean); if (!w.length) return ""; return w[0].length <= 3 ? w[0] : w.map((x) => x[0]).join("").slice(0, 3); };
-const imgCell = (r) => (r.image ? `<img class="th" src="${esc(r.image)}">` : "—");
-const onOff = (r) => (r.active === false ? "Off" : "On");
-
-// ---------- referrals ----------
-async function refStats() {
-  const users = await all("users", query(collection(db, "users"), limit(2000)));
-  const ref = users.filter((u) => u.referredBy), byCode = Object.fromEntries(users.filter((u) => u.referCode).map((u) => [u.referCode, u]));
-  const dep = {}, played = {};
-  if (ref.length) {
-    const [deps, joins, ms] = await Promise.all([all("deposits"), all("joins"), all("matches")]);
-    const done = new Set(ms.filter((m) => m.status === "completed").map((m) => m.id));
-    deps.filter((d) => d.status === "approved").forEach((d) => (dep[d.uid] = (dep[d.uid] || 0) + d.amount));
-    joins.forEach((j) => { if (done.has(j.matchId)) played[j.uid] = (played[j.uid] || 0) + 1; });
-  }
-  return { ref, byCode, dep, played };
-}
-async function processReferrals() {
-  const s = S.set; if (s.referEnabled === false || !(s.referBonus > 0)) return 0;
-  const { ref, byCode, dep, played } = await refStats();
-  const due = ref.filter((u) => !u.refPaid && byCode[u.referredBy] && byCode[u.referredBy].id !== u.id && (dep[u.id] || 0) >= s.referMinDeposit && (played[u.id] || 0) >= 1).slice(0, 150);
-  if (!due.length) return 0;
-  const b = writeBatch(db);
-  due.forEach((u) => {
-    const r = byCode[u.referredBy];
-    b.update(doc(db, "users", r.id), { balance: increment(s.referBonus) });
-    b.set(doc(collection(db, "transactions")), tx(r.id, s.referBonus, `Referral bonus (${u.username})`, "refer"));
-    b.update(doc(db, "users", u.id), { refPaid: true });
-  });
-  await b.commit(); return due.length;
-}
-
-// ---------- pages ----------
-const pages = {
-  async dashboard() {
-    const cnt = async (q) => (await getCountFromServer(q)).data().count, pend = (c) => cnt(query(collection(db, c), where("status", "==", "pending")));
-    const [users, mt, up, live, pd, pw] = await Promise.all([cnt(collection(db, "users")), cnt(collection(db, "matches")), cnt(query(collection(db, "matches"), where("status", "==", "upcoming"))), cnt(query(collection(db, "matches"), where("status", "==", "live"))), pend("deposits"), pend("withdrawals")]);
-    const dep = await all("deposits", query(collection(db, "deposits"), where("status", "==", "approved"))), wd = await all("withdrawals", query(collection(db, "withdrawals"), where("status", "==", "paid")));
-    const sum = (a) => a.reduce((s, x) => s + (x.amount || 0), 0), c = (l, v, col = "", go = "", f = "") => `<div class="sc" ${go ? `data-go="${go}" data-f="${f}"` : ""}><small>${l}</small><b style="${col ? "color:" + col : ""}">${v}</b></div>`;
-    page.innerHTML = `<div class="cards">${c("Total Users", users, "", "users")}${c("Total Matches", mt, "", "matches", "all")}${c("Upcoming Matches", up, "var(--cyan)", "matches", "upcoming")}${c("Live Matches", live, "var(--red)", "matches", "live")}${c("Pending Deposits", pd, "var(--amber)", "deposits", "pending")}${c("Pending Withdrawals", pw, "var(--amber)", "withdrawals", "pending")}${c("Total Deposited", tk(sum(dep)), "var(--green)", "deposits", "approved")}${c("Total Paid Out", tk(sum(wd)), "var(--pink)", "withdrawals", "paid")}</div>
-    <div class="panel"><b>Quick Actions</b><div class="tools" style="margin-top:10px"><button class="btn" data-q="matches">🎮 Matches</button><button class="btn ghost" data-q="deposits">💰 Deposits</button><button class="btn ghost" data-q="withdrawals">💸 Withdrawals</button><button class="btn ghost" data-q="payments">💳 Payment Methods</button><button class="btn ghost" data-q="rules">📜 Rules</button></div></div>`;
-    $$("[data-q]").forEach((b) => (b.onclick = () => nav(b.dataset.q)));
-    $$("[data-go]").forEach((el) => (el.onclick = () => nav(el.dataset.go, el.dataset.f || null)));
-  },
-
-  async users() {
-    const rows = (await all("users", query(collection(db, "users"), limit(500)))).sort(sortDesc("createdAt"));
-    const draw = (f = "") => {
-      const q = f.trim().toLowerCase();
-      const list = rows.filter((u) => !q || [u.username, u.email, u.phone, u.ign].join(" ").toLowerCase().includes(q));
-      $("#uct").textContent = list.length + (list.length === 1 ? " user" : " users");
-      $("#ul").innerHTML = list.map((u) => `<div class="uc" data-u="${u.id}">
-        <div class="uc-top"><div class="uc-av">${esc((u.username || "?")[0])}</div><div class="uc-nm"><b>${esc(u.username)}</b>${u.ign ? `<span>IGN: ${esc(u.ign)}</span>` : ""}</div>${u.role === "admin" ? st("admin") : ""}${u.banned ? `<span class="st banned">Banned</span>` : ""}<button class="btn sm blue">Manage</button></div>
-        <div class="uc-ct">${esc(u.email || "")}${u.phone ? " • " + esc(u.phone) : ""}</div>
-        <div class="uc-bal"><div>Deposit <b>${tk(u.balance)}</b></div><div>Winning <b>${tk(u.winBalance)}</b></div></div></div>`).join("") || `<div class="empty">No users found</div>`;
-      $$("[data-u]").forEach((c) => (c.onclick = () => userModal(rows.find((x) => x.id === c.dataset.u))));
-    };
-    page.innerHTML = `<div class="us-bar"><div class="us-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="us" placeholder="Search name / email / phone"></div><span class="us-count" id="uct"></span></div><div class="ulist" id="ul"></div>`;
-    draw(); $("#us").oninput = (e) => draw(e.target.value);
-  },
-
-  modes: () => crud("modes", { title: "Game Mode", req: "name", prep: (v, rows, old) => ({ code: old?.code || modeCode(v.name), order: old?.order ?? Math.max(0, ...rows.map((x) => x.order || 0)) + 1 }), fields: [{ k: "name", label: "Name (e.g. BR MATCHES)", full: true }, { k: "image", label: "Image URL (optional)", full: true }, { k: "active", label: "Active", type: "checkbox", def: true, full: true }], cols: [{ label: "Image", r: imgCell }, { k: "name", label: "Name" }, { k: "code", label: "Code" }, { k: "order", label: "Order" }, { label: "Status", r: onOff }], after: async () => (S.modes = await all("modes")) }),
-  banners: () => crud("banners", { title: "Banner", fields: [{ k: "image", label: "Image URL", full: true }, { k: "link", label: "Click link (optional)", full: true }, { k: "order", label: "Order", type: "number" }, { k: "active", label: "Active", type: "checkbox", def: true }], cols: [{ label: "Image", r: imgCell }, { k: "link", label: "Link" }, { k: "order", label: "Order" }, { label: "Status", r: onOff }] }),
-  notifications: () => crud("notifications", { title: "Notification", sort: sortDesc("createdAt"), fields: [{ k: "title", label: "Title", full: true }, { k: "body", label: "Message", type: "textarea", full: true }, { k: "to", label: "Send to (all, or a user UID)", def: "all", full: true }], onCreate: () => ({ createdAt: serverTimestamp() }), cols: [{ k: "title", label: "Title" }, { k: "body", label: "Message" }, { k: "to", label: "To" }, { label: "Time", r: (r) => fmtDT(r.createdAt) }] }),
-
-  async matches() {
-    const f0 = S.pf || "all";
-    S.modes = await all("modes");
-    const rows = (await all("matches")).sort(sortDesc("startTime"));
-    const draw = (f = "all") => {
-      const list = rows.filter((m) => f === "all" || m.status === f);
-      $("#mt").innerHTML = list.map((m) => `<tr><td>#${m.number || ""}</td><td><b>${esc(m.title)}</b><div class="muted">${esc(m.modeName || "")} • ${esc(m.type)} • ${esc(m.map)}</div></td><td>${fmtDT(m.startTime)}</td><td>${tk(m.entryFee)} / ${tk(m.prize)}</td><td>${m.joined || 0}/${m.maxPlayers}</td><td>${st(m.status)}</td><td><div class="act"><button class="btn sm blue" data-me="${m.id}">Edit</button><button class="btn sm green" data-mr="${m.id}">Result</button><button class="btn sm ghost" data-mp="${m.id}">Players</button>${["upcoming", "live"].includes(m.status) ? `<button class="btn sm amber" data-mc="${m.id}">Cancel + Refund</button>` : ""}<button class="btn sm red" data-md="${m.id}">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="7" class="empty">No matches</td></tr>`;
-      const g = (id) => rows.find((x) => x.id === id);
-      $$("[data-me]").forEach((b) => (b.onclick = () => matchForm(g(b.dataset.me))));
-      $$("[data-mr]").forEach((b) => (b.onclick = () => resultModal(g(b.dataset.mr))));
-      $$("[data-mp]").forEach((b) => (b.onclick = () => playersModal(g(b.dataset.mp))));
-      $$("[data-mc]").forEach((b) => (b.onclick = () => cancelMatch(g(b.dataset.mc))));
-      $$("[data-md]").forEach((b) => (b.onclick = async () => { if (!(await confirmBox("Delete this match? Joined players will NOT be refunded."))) return; await deleteDoc(doc(db, "matches", b.dataset.md)); toast("Deleted", "ok"); nav("matches"); }));
-    };
-    page.innerHTML = `<div class="tools"><button class="btn" id="nm">➕ New Match</button><select id="mf" style="max-width:200px"><option value="all">All</option><option value="upcoming">Upcoming</option><option value="live">Live</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div><div class="panel tw"><table><thead><tr><th>#</th><th>Match</th><th>Time</th><th>Fee / Prize</th><th>Players</th><th>Status</th><th></th></tr></thead><tbody id="mt"></tbody></table></div>`;
-    draw(f0); $("#mf").value = f0; $("#mf").onchange = (e) => draw(e.target.value); $("#nm").onclick = () => matchForm(null, rows.length + 1);
-  },
-
-  async deposits() {
-    const f0 = S.pf || "pending";
-    await loadSet();
-    const rows = (await all("deposits")).sort(sortDesc("createdAt"));
-    const draw = (f = "pending") => {
-      const list = rows.filter((d) => f === "all" || d.status === f);
-      $("#dt").innerHTML = list.map((d) => `<tr><td>${esc(d.username)}</td><td>${esc(d.method)}</td><td><b>${esc(d.trxId)}</b></td><td>${tk(d.amount)}${S.set.bonusEnabled === false ? "" : `<div class="muted">Bonus: ${tk(bonusFor(d.amount, S.set.bonusTiers))}</div>`}</td><td>${fmtDT(d.createdAt)}</td><td>${st(d.status)}</td><td>${d.status === "pending" ? `<div class="act"><button class="btn sm green" data-ok="${d.id}">Approve</button><button class="btn sm red" data-no="${d.id}">Reject</button></div>` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">Nothing here</td></tr>`;
-      $$("[data-ok]").forEach((b) => (b.onclick = () => approveDeposit(rows.find((x) => x.id === b.dataset.ok))));
-      $$("[data-no]").forEach((b) => (b.onclick = async () => { await updateDoc(doc(db, "deposits", b.dataset.no), { status: "rejected" }); toast("Rejected"); nav("deposits"); }));
-    };
-    page.innerHTML = `<div class="tools"><select id="df" style="max-width:200px"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select></div><div class="panel tw"><table><thead><tr><th>User</th><th>Method</th><th>Trx ID</th><th>Amount</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody id="dt"></tbody></table></div>`;
-    draw(f0); $("#df").value = f0; $("#df").onchange = (e) => draw(e.target.value);
-  },
-
-  async withdrawals() {
-    const f0 = S.pf || "pending";
-    const rows = (await all("withdrawals")).sort(sortDesc("createdAt"));
-    const draw = (f = "pending") => {
-      const list = rows.filter((d) => f === "all" || d.status === f);
-      $("#wt").innerHTML = list.map((d) => `<tr><td>${esc(d.username)}</td><td>${esc(d.method)}<div class="cpn"><b style="-webkit-user-select:text;user-select:text">${esc(d.number)}</b><button class="btn sm ghost" data-cp="${esc(d.number)}">📋 Copy</button></div></td><td>${tk(d.amount)}<div class="muted">Fee: ${tk(d.fee)} → Send: <b>${tk(d.amount - (d.fee || 0))}</b></div></td><td>${fmtDT(d.createdAt)}</td><td>${st(d.status)}</td><td>${d.status === "pending" ? `<div class="act"><button class="btn sm green" data-ok="${d.id}">Mark Paid</button><button class="btn sm red" data-no="${d.id}">Reject + Refund</button></div>` : ""}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">Nothing here</td></tr>`;
-      $$("[data-cp]").forEach((b) => (b.onclick = () => copyText(b.dataset.cp)));
-      $$("[data-ok]").forEach((b) => (b.onclick = async () => { await updateDoc(doc(db, "withdrawals", b.dataset.ok), { status: "paid" }); toast("Marked as paid", "ok"); nav("withdrawals"); }));
-      $$("[data-no]").forEach((b) => (b.onclick = async () => {
-        const w = rows.find((x) => x.id === b.dataset.no), bt = writeBatch(db);
-        bt.update(doc(db, "withdrawals", w.id), { status: "rejected" });
-        bt.update(doc(db, "users", w.uid), { winBalance: increment(w.amount) });
-        bt.set(doc(collection(db, "transactions")), tx(w.uid, w.amount, "Withdraw rejected — refunded"));
-        await bt.commit(); toast("Refunded", "ok"); nav("withdrawals");
-      }));
-    };
-    page.innerHTML = `<div class="tools"><select id="wf" style="max-width:200px"><option value="pending">Pending</option><option value="paid">Paid</option><option value="rejected">Rejected</option><option value="all">All</option></select></div><div class="panel tw"><table><thead><tr><th>User</th><th>Number</th><th>Amount</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody id="wt"></tbody></table></div>`;
-    draw(f0); $("#wf").value = f0; $("#wf").onchange = (e) => draw(e.target.value);
-  },
-
-  // ----- payment methods: numbers + on/off -----
-  async payments() {
-    await loadSet();
-    page.innerHTML = Object.entries(METHODS).map(([k, n]) => `<div class="panel pm"><b>${n}</b><div class="fg"><label>${n} number (shown to users on the deposit page)</label><input data-n="${k}" value="${esc(S.set.payments?.[k] || "")}" placeholder="01XXXXXXXXX"></div><div class="fg chk"><input type="checkbox" data-d="${k}" ${pOn(k, "dep") ? "checked" : ""}><label>Deposit ON (users can deposit with ${n})</label></div><div class="fg chk"><input type="checkbox" data-w="${k}" ${pOn(k, "wd") ? "checked" : ""}><label>Withdraw ON (users can withdraw with ${n})</label></div></div>`).join("") + `<div class="tools"><button class="btn" id="ps">💾 Save</button></div>`;
-    $("#ps").onclick = () => {
-      const payments = {}, payOn = {};
-      Object.keys(METHODS).forEach((k) => { payments[k] = page.querySelector(`[data-n="${k}"]`).value.trim(); payOn[k] = { dep: page.querySelector(`[data-d="${k}"]`).checked, wd: page.querySelector(`[data-w="${k}"]`).checked }; });
-      saveSet({ payments, payOn });
-    };
-  },
-
-  // ----- deposit bonus tiers -----
-  async bonus() {
-    await loadSet();
-    let tiers = (S.set.bonusTiers || []).map((t) => ({ ...t }));
-    page.innerHTML = `<div class="panel"><div class="fg chk"><input type="checkbox" id="be" ${S.set.bonusEnabled === false ? "" : "checked"}><label>Show and give deposit bonus</label></div><p class="muted" style="margin:10px 0">Only the tiers you add here are shown to users in the wallet. With no tiers, nothing is shown.</p><div id="bt" style="display:flex;flex-direction:column;gap:8px"></div><div class="tools" style="margin-top:12px"><button class="btn ghost" id="ba">➕ Add Tier</button><button class="btn red" id="bc">Remove All</button><button class="btn" id="bs">💾 Save</button></div></div>`;
-    const draw = () => {
-      $("#bt").innerHTML = tiers.map((t, i) => `<div class="tools"><input type="number" data-a="${i}" value="${t.amt ?? ""}" placeholder="Deposit amount (TK)"><input type="number" data-b="${i}" value="${t.bonus ?? ""}" placeholder="Bonus (TK)"><button class="btn sm red" data-x="${i}">Remove</button></div>`).join("") || `<div class="empty">No bonus tiers added</div>`;
-      $$("[data-a]").forEach((el) => (el.oninput = () => (tiers[el.dataset.a].amt = Number(el.value))));
-      $$("[data-b]").forEach((el) => (el.oninput = () => (tiers[el.dataset.b].bonus = Number(el.value))));
-      $$("[data-x]").forEach((b) => (b.onclick = () => { tiers.splice(b.dataset.x, 1); draw(); }));
-    };
-    draw();
-    $("#ba").onclick = () => { tiers.push({ amt: "", bonus: "" }); draw(); };
-    $("#bc").onclick = () => { tiers = []; draw(); };
-    $("#bs").onclick = () => saveSet({ bonusEnabled: $("#be").checked, bonusTiers: tiers.filter((t) => t.amt > 0 && t.bonus > 0).sort((a, b) => a.amt - b.amt).map((t) => ({ amt: t.amt, bonus: t.bonus })) });
-  },
-
-  // ----- referrals -----
-  async referrals() {
-    await loadSet(); const paidNow = await processReferrals();
-    const { ref, byCode, dep, played } = await refStats(), s = S.set;
-    const fields = [{ k: "referBonus", label: "Bonus per referral (TK)", type: "number" }, { k: "referMinDeposit", label: "Minimum deposit by referred user (TK)", type: "number" }, { k: "referEnabled", label: "Referral program ON", type: "checkbox", full: true, def: true }];
-    page.innerHTML = `<div class="panel"><div class="fgrid">${fields.map((f) => fieldHtml(f, s[f.k])).join("")}</div><p class="muted" style="margin:10px 0">The bonus is paid automatically once the referred user has deposited the minimum amount and played 1 completed match. The text users see is edited under Rules → Referral Rules.${paidNow ? `<br><b style="color:var(--green)">${paidNow} referral bonus(es) were just paid.</b>` : ""}</p><button class="btn" id="rs">💾 Save</button></div>
-    <div class="panel tw"><table><thead><tr><th>Referred User</th><th>Referred By</th><th>Deposited</th><th>Matches Played</th><th>Bonus</th></tr></thead><tbody>${ref.sort(sortDesc("createdAt")).map((u) => `<tr><td>${esc(u.username)}</td><td>${byCode[u.referredBy] ? esc(byCode[u.referredBy].username) : `<span class="muted">Invalid code (${esc(u.referredBy)})</span>`}</td><td>${tk(dep[u.id])}</td><td>${played[u.id] || 0}</td><td>${u.refPaid ? st("paid") : st("pending")}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">No referrals yet</td></tr>`}</tbody></table></div>`;
-    $("#rs").onclick = () => saveSet(readFields(fields, page));
-  },
-
-  // ----- rules (all categories) -----
-  async rules() {
-    await loadSet();
-    page.innerHTML = `<p class="muted">Every rule text shown in the app is controlled here. Leave a box empty to hide that category from users. In Referral Rules you can use {bonus} and {minDeposit}.</p>` + RULE_CATS.map(([k, l]) => `<div class="panel"><div class="fg"><label><b>${l}</b></label><textarea data-r="${k}" style="min-height:130px">${esc(ruleRaw(k))}</textarea></div></div>`).join("") + `<div class="tools"><button class="btn" id="rsv">💾 Save All Rules</button></div>`;
-    $("#rsv").onclick = () => { const ruleTexts = {}; RULE_CATS.forEach(([k]) => (ruleTexts[k] = page.querySelector(`[data-r="${k}"]`).value.trim())); saveSet({ ruleTexts }); };
-  },
-
-  async settings() {
-    await loadSet();
-    const fields = [{ k: "appName", label: "App name" }, { k: "tagline", label: "Tagline" }, { k: "appLogo", label: "App logo image link (shown on the loading screen). Leave empty for the default logo", full: true }, { k: "telegram", label: "Telegram link" }, { k: "support", label: "Support link (Telegram / WhatsApp / Messenger)" }, { k: "minDeposit", label: "Minimum deposit (TK)", type: "number" }, { k: "minWithdraw", label: "Minimum withdraw (TK)", type: "number" }, { k: "withdrawFeePct", label: "Withdraw fee (%)", type: "number" }, { k: "notice", label: "Home notice (popup)", type: "textarea", full: true }, { k: "noticeEnabled", label: "Notice ON", type: "checkbox", full: true }, { k: "maintenance", label: "🛠 Maintenance mode (users cannot enter)", type: "checkbox", full: true }];
-    page.innerHTML = `<div class="panel"><div class="fgrid">${fields.map((f) => fieldHtml(f, S.set[f.k])).join("")}</div><div id="lpv" class="muted" style="margin-top:14px"></div><div class="tools" style="margin-top:14px"><button class="btn" id="ss">💾 Save</button></div></div>`;
-    const lin = page.querySelector('[data-k="appLogo"]');
-    const pv = () => { const u = lin.value.trim(); $("#lpv").innerHTML = u ? `Logo preview:<br><img src="${esc(u)}" style="width:84px;height:84px;border-radius:22px;object-fit:cover;margin-top:8px;border:1px solid var(--line)" onerror="this.outerHTML='<span style=\\'color:var(--red)\\'>This link is not a valid image</span>'">` : "No logo set: the default logo is used."; };
-    lin.oninput = pv; pv();
-    $("#ss").onclick = async () => { await saveSet(readFields(fields, page)); buildSide(); nav("settings"); };
-  },
+const acts = {
+  back: () => back(), tab: (v) => tab(v), refresh: () => render(),
+  go: (v, el) => go(v, el.dataset.p ? JSON.parse(el.dataset.p) : {}),
+  close: closeModal, copy: (v) => copy(v),
+  support: () => window.open(S.set.support, "_blank"),
+  telegram: () => window.open(S.set.telegram, "_blank"),
+  logout: async () => { await A.signOut(auth); },
+  match: (v) => go("detail", { id: v }), join: (v) => joinFlow(v), room: (v) => showRoom(v),
+  pool: (v) => showPool(v), parts: (v) => showParts(v), result: (v) => showResult(v),
+  mode: (v) => go("matches", { modeId: v }),
 };
 
-// ---------- user modal ----------
-function userModal(u) {
-  modal(`<h3>${esc(u.username)} ${u.role === "admin" ? st("admin") : ""}</h3><div class="muted">UID: ${u.id}<br>${esc(u.email)} • ${esc(u.phone)} • IGN: ${esc(u.ign || "—")}<br>Referral code: ${esc(u.referCode || "")} ${u.referredBy ? "• Referred by code: " + esc(u.referredBy) : ""}</div>
-  <div class="cards"><div class="sc"><small>Deposit Balance</small><b>${tk(u.balance)}</b></div><div class="sc"><small>Winning Balance</small><b>${tk(u.winBalance)}</b></div><div class="sc"><small>Total Won</small><b>${tk(u.totalWon)}</b></div><div class="sc"><small>Kills</small><b>${u.kills || 0}</b></div></div>
-  <div class="panel"><b>Adjust Balance</b><div class="fgrid" style="margin-top:8px"><select id="ab_w"><option value="balance">Deposit Balance</option><option value="winBalance">Winning Balance</option></select><select id="ab_t"><option value="1">➕ Add</option><option value="-1">➖ Subtract</option></select><input id="ab_a" type="number" placeholder="Amount"><input id="ab_n" placeholder="Note"></div><button class="btn sm" id="ab_go" style="margin-top:10px">Apply</button></div>
-  <div class="tools"><button class="btn ${u.banned ? "green" : "red"}" id="ub">${u.banned ? "✅ Unban" : "🚫 Ban"}</button><button class="btn amber" id="ur">${u.role === "admin" ? "Remove Admin" : "👑 Make Admin"}</button><button class="btn ghost" id="uc">Close</button></div>`);
-  $("#uc").onclick = closeModal;
-  $("#ab_go").onclick = async () => {
-    const a = Number($("#ab_a").value), sign = Number($("#ab_t").value), w = $("#ab_w").value;
-    if (!(a > 0)) return toast("Enter an amount", "err");
-    const b = writeBatch(db);
-    b.update(doc(db, "users", u.id), { [w]: increment(a * sign) });
-    b.set(doc(collection(db, "transactions")), tx(u.id, a * sign, $("#ab_n").value.trim() || (sign > 0 ? "Added by admin" : "Deducted by admin")));
-    await b.commit(); toast("Balance updated", "ok"); closeModal(); nav("users");
-  };
-  $("#ub").onclick = async () => { await updateDoc(doc(db, "users", u.id), { banned: !u.banned }); toast("Done", "ok"); closeModal(); nav("users"); };
-  $("#ur").onclick = async () => { if (u.id === S.me.id) return toast("You can't change yourself", "err"); await updateDoc(doc(db, "users", u.id), { role: u.role === "admin" ? "user" : "admin" }); toast("Done", "ok"); closeModal(); nav("users"); };
+// ===================== AUTH =====================
+function authView() {
+  nav.style.display = "none";
+  document.body.classList.add("auth-on");
+  const m = S.authMode, reg = m === "register", fg = m === "forgot", c = reg || fg;
+  const title = reg ? "Let's Start" : fg ? "Reset Password" : "Welcome Back";
+  const subt = reg ? "Create an account" : fg ? "We'll email you a reset link" : "Sign in to your account";
+  view.innerHTML = `<div class="auth"><div class="a-head ${c ? "c" : ""}">
+    <div class="a-top">${c ? `<button type="button" class="a-back" data-act="am" data-v="login">${ic("back")}</button>` : ""}<div class="bn">ARENA <b>TOUR</b></div></div>
+    <h1>${title}</h1><p>${subt}</p></div>
+  <form class="a-sheet" id="af">
+    ${reg ? `<h2>Sign Up</h2>` : ""}
+    <input id="f_user" placeholder="UserName" autocomplete="username" required>
+    ${reg ? `<input id="f_email" type="email" placeholder="Email Address" required>` : ""}
+    ${reg ? `<input id="f_phone" type="tel" placeholder="Mobile Number (Optional)">` : ""}
+    ${!fg ? `<input id="f_pass" type="password" placeholder="Password" autocomplete="${reg ? "new-password" : "current-password"}" required minlength="6">` : ""}
+    ${reg ? `<input id="f_ref" placeholder="Referral Code (Optional)" style="text-transform:uppercase">` : ""}
+    ${reg ? `<label class="a-chk"><input type="checkbox" id="f_terms"><span>I agree to the Terms and Conditions and Privacy Policy</span></label>` : ""}
+    <button class="a-btn" type="submit" id="f_go">${reg ? "Create Account" : fg ? "Send Reset Link" : "Sign In"}</button>
+    ${m === "login" ? `<button type="button" class="a-link r" data-act="am" data-v="forgot">Forgot your password?</button><button type="button" class="a-link" data-act="am" data-v="register">I'm a new user. <b>Register</b></button>` : `<button type="button" class="a-link" data-act="am" data-v="login">${reg ? "Already have an account?" : "Back to"} <b>Sign In</b></button>`}
+  </form></div>`;
+  $("#af").onsubmit = submitAuth;
+}
+acts.am = (v) => { S.authMode = v; authView(); };
+
+async function submitAuth(e) {
+  e.preventDefault();
+  const btn = $("#f_go"); btn.disabled = true;
+  const uname = $("#f_user").value.trim().toLowerCase().replace(/\s+/g, "");
+  try {
+    if (!/^[a-z0-9_.]{3,20}$/.test(uname)) throw new Error("Username must be 3–20 characters: a-z, 0-9, _ or .");
+    if (S.authMode === "login") {
+      const s = await getDoc(doc(db, "usernames", uname));
+      if (!s.exists()) throw new Error("No account found with this username");
+      await A.signInWithEmailAndPassword(auth, s.data().email, $("#f_pass").value);
+    } else if (S.authMode === "forgot") {
+      const s = await getDoc(doc(db, "usernames", uname));
+      if (!s.exists()) throw new Error("No account found with this username");
+      await A.sendPasswordResetEmail(auth, s.data().email);
+      toast("Reset link sent to your email", "ok");
+      S.authMode = "login"; authView();
+    } else {
+      if (!$("#f_terms").checked) throw new Error("Please agree to the Terms and Conditions");
+      const email = $("#f_email").value.trim().toLowerCase();
+      const phone = ($("#f_phone").value || "").trim();
+      if (phone && !/^[0-9+\-\s]{6,16}$/.test(phone)) throw new Error("Enter a valid phone number or leave it empty");
+      if ((await getDoc(doc(db, "usernames", uname))).exists()) throw new Error("This username is already taken");
+      const cred = await A.createUserWithEmailAndPassword(auth, email, $("#f_pass").value);
+      const uid = cred.user.uid;
+      const av = Math.floor(Math.random() * 12);
+      const referCode = uname.slice(0, 3).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const b = writeBatch(db);
+      b.set(doc(db, "users", uid), { username: uname, email, phone, ign: "", balance: 0, winBalance: 0, totalWon: 0, kills: 0, role: "user", banned: false, avatar: av, referCode, referredBy: ($("#f_ref").value || "").trim().toUpperCase(), refPaid: false, createdAt: serverTimestamp() });
+      b.set(doc(db, "profiles", uid), { username: uname, avatar: av, totalWon: 0, kills: 0 });
+      b.set(doc(db, "usernames", uname), { email, uid });
+      await b.commit();
+      toast("Account created", "ok");
+    }
+  } catch (err) { toast(errMsg(err), "err"); }
+  const b2 = $("#f_go"); if (b2) b2.disabled = false;
+}
+function errMsg(e) {
+  const c = e.code || "";
+  if (c.includes("wrong-password") || c.includes("invalid-credential")) return "Incorrect password";
+  if (c.includes("email-already")) return "This email is already in use";
+  if (c.includes("weak-password")) return "Password must be at least 6 characters";
+  if (c.includes("too-many")) return "Too many attempts. Try again later";
+  if (c.includes("network")) return "No internet connection";
+  if (c.includes("permission")) return "Permission denied (check Firestore rules)";
+  return e.message || "Something went wrong";
 }
 
-// ---------- match form / players / result / cancel ----------
-async function matchForm(m, nextNo) {
-  const isEdit = !!m; let room = {};
-  if (isEdit) { const r = await getDoc(doc(db, "matches", m.id, "secret", "room")); room = r.exists() ? r.data() : {}; }
-  const fields = [
-    { k: "title", label: "Match title", full: true, def: "BR Match" }, { k: "modeId", label: "Game mode", type: "select", opts: S.modes.map((x) => [x.id, x.name]) },
-    { k: "number", label: "Match no.", type: "number", def: nextNo || 1 }, { k: "type", label: "Type", type: "select", opts: ["Solo", "Duo", "Squad"] },
-    { k: "version", label: "Version", type: "select", opts: ["MOBILE", "PC", "BOTH"] }, { k: "map", label: "Map", type: "select", opts: ["Bermuda", "Purgatory", "Kalahari", "Alpine", "NeXTerra", "Solara"] },
-    { k: "status", label: "Status", type: "select", opts: ["upcoming", "live", "completed", "cancelled"] }, { k: "entryFee", label: "Entry fee (0 = free)", type: "number", def: 20 },
-    { k: "perKill", label: "Prize per kill", type: "number", def: 10 }, { k: "prize", label: "Total winning prize (display)", type: "number" },
-    { k: "maxPlayers", label: "Total slots", type: "number", def: 48 }, { k: "startTime", label: "Start time", type: "datetime", full: true },
-    { k: "prizeText", label: "Prize pool (one per line: rank=amount)", type: "textarea", full: true, ph: "1=400\n2=200\n3=100" }, { k: "image", label: "Image URL (optional)", full: true },
-    { k: "roomId", label: "🔑 Room ID", def: room.roomId || "" }, { k: "roomPass", label: "🔑 Room password", def: room.roomPass || "" },
-    { k: "rules", label: "Custom rules for this match (empty = use Rules → Match Rules)", type: "textarea", full: true },
-  ];
-  const data = isEdit ? { ...m, prizeText: (m.prizePool || []).map((p) => `${p.rank}=${p.prize}`).join("\n"), roomId: room.roomId, roomPass: room.roomPass } : { status: "upcoming" };
-  const v = await formModal(isEdit ? "Edit Match" : "New Match", fields, data); if (!v) return;
-  if (!v.startTime) return toast("Set a start time", "err");
-  const mode = S.modes.find((x) => x.id === v.modeId);
-  const prizePool = v.prizeText.split("\n").map((l) => l.split("=").map(Number)).filter((a) => a[0] > 0 && a[1] >= 0).map(([rank, prize]) => ({ rank, prize }));
-  const { roomId, roomPass, prizeText, ...rest } = v, payload = { ...rest, modeName: mode?.name || "", prizePool };
-  let id = m?.id;
-  if (isEdit) await updateDoc(doc(db, "matches", id), payload);
-  else id = (await addDoc(collection(db, "matches"), { ...payload, joined: 0, createdAt: serverTimestamp() })).id;
-  await setDoc(doc(db, "matches", id, "secret", "room"), { roomId, roomPass });
-  toast("Match saved", "ok"); nav("matches");
+// ===================== BOOT =====================
+function startSession(u) {
+  S.u = u;
+  gUnsubs.push(onSnapshot(doc(db, "settings", "app"), (s) => { S.set = { ...DEFAULT_SETTINGS, ...(s.data() || {}) }; applyBrand(S.set); if (S.set.maintenance && S.me?.role !== "admin") maintenance(); }));
+  gUnsubs.push(onSnapshot(collection(db, "modes"), (s) => { S.modes = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0)); }));
+  gUnsubs.push(onSnapshot(query(collection(db, "joins"), where("uid", "==", u.uid)), (s) => {
+    S.joins = {}; s.docs.forEach((d) => (S.joins[d.data().matchId] = { id: d.id, ...d.data() }));
+  }));
+  let first = true;
+  gUnsubs.push(onSnapshot(doc(db, "users", u.uid), (s) => {
+    if (!s.exists()) return;
+    S.me = { id: s.id, ...s.data() };
+    if (S.me.banned) { toast("Your account has been banned", "err"); A.signOut(auth); return; }
+    if (first) { first = false; S.hist = []; S.cur = { name: "home", p: {} }; render(); splashReady(); setTimeout(showNotice, 600); }
+    else if (["profile", "wallet"].includes(S.cur.name)) render();
+  }, (e) => { toast(errMsg(e), "err"); splashReady(); }));
+}
+function stopSession() { gUnsubs.forEach((f) => f()); gUnsubs = []; clean(); S.u = null; S.me = null; S.joins = {}; S.noticeShown = false; S.authMode = "login"; authView(); splashReady(); }
+function maintenance() { splashReady(); view.innerHTML = `<div class="empty" style="padding-top:30vh"><div style="font-size:60px">🛠️</div><h2>Under Maintenance</h2><p class="muted">Please check back in a little while.</p></div>`; nav.style.display = "none"; }
+function showNotice() {
+  if (S.noticeShown || !S.set.noticeEnabled || !S.set.notice) return;
+  S.noticeShown = true;
+  msgBox("Notice", esc(S.set.notice), "Got it");
 }
 
-async function playersModal(m) {
-  const js = await all("joins", query(collection(db, "joins"), where("matchId", "==", m.id)));
-  modal(`<h3>👥 ${esc(m.title)} — ${js.length} players</h3><div class="tw"><table><thead><tr><th>#</th><th>Username</th><th>In-game name</th><th>Fee</th></tr></thead><tbody>${js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.username)}</td><td><b>${esc(j.ign)}</b></td><td>${tk(j.fee)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">Nobody has joined</td></tr>`}</tbody></table></div><button class="btn" id="pc">Close</button>`);
-  $("#pc").onclick = closeModal;
+if (!configured) {
+  nav.style.display = "none"; splashReady();
+  view.innerHTML = `<div class="setup"><h2>Firebase setup required</h2><p>Add your Firebase config to this file.</p></div>`;
+} else {
+  history.pushState(null, "");
+  getDoc(doc(db, "settings", "app")).then((s) => s.exists() && applyBrand({ ...DEFAULT_SETTINGS, ...s.data() })).catch(() => {});
+  A.onAuthStateChanged(auth, (u) => { gUnsubs.forEach((f) => f()); gUnsubs = []; if (u) startSession(u); else stopSession(); });
 }
 
-async function resultModal(m) {
-  const js = (await all("joins", query(collection(db, "joins"), where("matchId", "==", m.id)))).sort((a, b) => (a.rank || 999) - (b.rank || 999)), done = !!m.resultDone;
-  modal(`<h3>📊 ${esc(m.title)} — Result</h3><p class="muted">Enter kills and rank for each player (rank 0 = no rank). Prize = kills × ${m.perKill} + prize pool amount for the rank. Saving credits the winning balance automatically.${done ? "<br><b style='color:var(--amber)'>⚠️ Result already submitted for this match. It cannot be saved again.</b>" : ""}</p>
-  <div class="tw"><table><thead><tr><th>Player</th><th>Kills</th><th>Rank</th><th>Prize</th></tr></thead><tbody>${js.map((j) => `<tr data-j="${j.id}"><td>${esc(j.ign || j.username)}<div class="muted">@${esc(j.username)}</div></td><td><input class="rk" type="number" min="0" value="${j.kills || 0}" style="width:70px"></td><td><input class="rr" type="number" min="0" value="${j.rank || 0}" style="width:70px"></td><td class="pz">${tk(j.prize)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">Nobody has joined</td></tr>`}</tbody></table></div>
-  <div class="tools"><button class="btn green" id="rs" ${done || !js.length ? "disabled" : ""}>✅ Save Result & Pay Prizes</button><button class="btn ghost" id="rc">Close</button></div>`);
-  $("#rc").onclick = closeModal;
-  const pool = Object.fromEntries((m.prizePool || []).map((p) => [p.rank, p.prize]));
-  const calc = (tr) => { const k = Number(tr.querySelector(".rk").value || 0), r = Number(tr.querySelector(".rr").value || 0); return { kills: k, rank: r, prize: k * (m.perKill || 0) + (pool[r] || 0) }; };
-  $$("tr[data-j]").forEach((tr) => tr.querySelectorAll("input").forEach((i) => (i.oninput = () => (tr.querySelector(".pz").textContent = tk(calc(tr).prize)))));
-  $("#rs").onclick = async () => {
-    const vals = Object.fromEntries(js.map((j) => [j.id, calc(document.querySelector(`tr[data-j="${j.id}"]`))]));
-    if (!(await confirmBox("Saving will add the prizes to the players' balances. Continue?"))) return;
+// ===================== HOME =====================
+function home() {
+  view.innerHTML = `<div class="banners" id="bn"></div>
+  <div class="card sup"><div class="ic">${supIcon(36)}</div><div class="t">Need any help?<div class="muted">24/7 Customer Support</div></div><button class="btn sm" data-act="support">Contact ›</button></div>
+  <div class="sec">Free Fire</div><div class="grid2" id="modes"><div class="loader" style="grid-column:1/3">Loading…</div></div>
+  <button class="fab" data-act="support">${supIcon(38)}</button>`;
+  let timer;
+  sub(onSnapshot(collection(db, "banners"), (s) => {
+    const items = s.docs.map((d) => d.data()).filter((b) => b.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const el = $("#bn"); if (!el) return;
+    if (!items.length) { el.innerHTML = `<img src="${ph("ARENA TOUR", 0)}" data-act="telegram">`; return; }
+    el.innerHTML = items.map((b) => `<img src="${esc(b.image)}" data-link="${esc(b.link || "")}" onclick="if(this.dataset.link)window.open(this.dataset.link,'_blank')">`).join("");
+    clearInterval(timer); let i = 0;
+    if (items.length > 1) timer = setInterval(() => { i = (i + 1) % items.length; el.scrollTo({ left: el.clientWidth * i, behavior: "smooth" }); }, 4000);
+  }));
+  sub(() => clearInterval(timer));
+  sub(onSnapshot(query(collection(db, "matches"), where("status", "in", ["upcoming", "live"])), (s) => {
+    const cnt = {}; s.docs.forEach((d) => { const m = d.data(); cnt[m.modeId] = (cnt[m.modeId] || 0) + 1; });
+    const el = $("#modes"); if (!el) return;
+    if (!S.modes.length) { el.innerHTML = `<div class="empty" style="grid-column:1/3">No game modes yet</div>`; return; }
+    el.innerHTML = S.modes.map((m, i) => `<div class="mode" data-act="mode" data-v="${m.id}"><span class="tag">${esc(m.code || "")}</span><img src="${esc(m.image) || ph(m.name, i)}" onerror="this.src='${ph(m.name, i)}'"><div class="in"><b>${esc(m.name)}</b><span>${cnt[m.id] ? cnt[m.id] + " match found" : "No match found"}</span></div></div>`).join("");
+  }));
+}
+
+// ===================== MATCHES =====================
+function matchImg(m, i) {
+  const mode = S.modes.find((x) => x.id === m.modeId);
+  return m.image || mode?.image || ph(m.modeName || "FF", i);
+}
+const statBoxes = (m) => `<div class="mstats"><div class="ms"><small>Win Prize</small><b>${tk(m.prize)}</b></div><div class="ms"><small>Per Kill</small><b>${m.perKill || 0}</b></div><div class="ms"><small>Entry Fee</small><b>${m.entryFee ? m.entryFee : "FREE"}</b></div></div>`;
+
+function mcard(m, i = 0) {
+  const joined = S.joins[m.id], left = (m.maxPlayers || 0) - (m.joined || 0), st = toDate(m.startTime)?.getTime() || 0;
+  const btn = m.status === "completed" ? `<button class="btn gray" disabled>Ended</button>` : joined ? `<button class="btn blue" data-act="match" data-v="${m.id}">Joined</button>` : left <= 0 ? `<button class="btn gray" disabled>Full</button>` : `<button class="btn green" data-act="join" data-v="${m.id}">Join</button>`;
+  return `<div class="mc"><span class="num">#${m.number || i + 1}</span>
+  <div class="mtop" data-act="match" data-v="${m.id}"><img src="${esc(matchImg(m, i))}" onerror="this.src='${ph("FF", i)}'"><div><b>${esc(m.title)}</b><span>${fmtDT(m.startTime)}</span></div></div>
+  ${statBoxes(m)}
+  <div class="mchips"><span>${esc(m.type || "Solo")}</span><span>${esc(m.map || "Bermuda")}</span><span>${esc(m.version || "MOBILE")}</span></div>
+  <div class="mprog"><div class="bx"><div class="pbar"><i style="width:${Math.min(100, ((m.joined || 0) / (m.maxPlayers || 1)) * 100)}%"></i></div><div class="row sp"><span>${left > 0 ? `Only ${left} Spots Are Left` : "Match Full"}</span><b>${m.joined || 0}/${m.maxPlayers || 0}</b></div></div>${btn}</div>
+  <div class="macts"><button data-act="room" data-v="${m.id}">${ic("key")} Room Details</button><button data-act="pool" data-v="${m.id}">${ic("trophy")} Prize Pool</button></div>
+  ${m.status === "live" ? `<div class="foot live">Live • Match in progress</div>` : m.status === "completed" ? `<div class="foot end">Match ended</div>` : `<div class="foot">${ic("clock")} Starts in <b data-cd="${st}">${cdText(st)}</b></div>`}</div>`;
+}
+
+function rcard(m, i = 0) {
+  return `<div class="mc rc" data-act="result" data-v="${m.id}"><span class="rb">#${m.number || i + 1}</span>
+  <div class="mtop"><img src="${esc(matchImg(m, i))}" onerror="this.src='${ph("FF", i)}'"><div><b style="font-size:16px">${esc(m.title)}</b><span>${fmtDT(m.startTime)}</span></div></div>
+  ${statBoxes(m)}
+  <div class="rmeta"><span>${esc(m.type || "Solo")}</span><span>${esc(m.map || "Bermuda")}</span><span>${esc(m.version || "MOBILE")}</span></div></div>`;
+}
+
+function matches({ modeId }) {
+  const mode = S.modes.find((m) => m.id === modeId);
+  view.innerHTML = head(esc(mode?.name || "Matches"), { right: `<button class="bk spin" data-act="refresh">${ic("refresh")}</button>` }) + `<div class="list" id="ml"><div class="loader">Loading…</div></div>`;
+  sub(onSnapshot(query(collection(db, "matches"), where("modeId", "==", modeId)), (s) => {
+    const arr = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => ["upcoming", "live"].includes(m.status)).sort((a, b) => (toDate(a.startTime) || 0) - (toDate(b.startTime) || 0));
+    const el = $("#ml"); if (!el) return;
+    el.innerHTML = arr.length ? arr.map((m, i) => mcard(m, i)).join("") : `<div class="empty">No matches right now.<br>Please check back soon.</div>`;
+  }));
+}
+
+function detail({ id }) {
+  view.innerHTML = head("Details Page", { left: true }) + `<div id="dt"><div class="loader">Loading…</div></div>`;
+  sub(onSnapshot(doc(db, "matches", id), (s) => {
+    const el = $("#dt"); if (!el) return;
+    if (!s.exists()) { el.innerHTML = `<div class="empty">Match not found</div>`; return; }
+    const m = { id: s.id, ...s.data() }, joined = S.joins[id], left = m.maxPlayers - (m.joined || 0), st = toDate(m.startTime)?.getTime() || 0;
+    el.innerHTML = `<div class="dtitle">${esc(m.title)}</div>
+    <div class="info"><div>Type<b>${esc(m.type)}</b></div><div>Version<b>${esc(m.version)}</b></div><div>Map<b>${esc(m.map)}</b></div><div>Match Type<b>${m.entryFee ? "Paid" : "Free"}</b></div><div>Entry Fee<b>${m.entryFee ? tk(m.entryFee) : "FREE"}</b></div><div>Spots<b>${m.joined || 0}/${m.maxPlayers}</b></div></div>
+    <div class="pad" style="margin-top:10px"><div class="info" style="padding:0;grid-template-columns:1fr"><div>Match Schedule<b>${fmtDT(m.startTime)}</b>${m.status === "upcoming" ? `<span class="muted">Starts in <b style="display:inline;color:#e08a00" data-cd="${st}">${cdText(st)}</b></span>` : ""}</div></div></div>
+    <div class="hd">Prize Details</div><div class="info pr"><div>Winning Prize<b>${tk(m.prize)}</b></div><div>Per Kill<b>${tk(m.perKill)}</b></div></div>
+    <div class="room"><b>Room Details</b><div class="muted" style="margin-top:4px">${joined ? "Room ID and password will be available here shortly before the match starts." : "Join the match to see the Room ID and password."}</div></div>
+    <div class="two"><button class="btn soft" data-act="room" data-v="${m.id}">${ic("key")} Room Details</button><button class="btn soft" data-act="pool" data-v="${m.id}">${ic("trophy")} Prize Pool</button></div>
+    <div class="two" style="grid-template-columns:${m.status === "completed" ? "1fr 1fr" : "1fr"}"><button class="btn soft" data-act="parts" data-v="${m.id}">${ic("users")} Players</button>${m.status === "completed" ? `<button class="btn soft" data-act="result" data-v="${m.id}">${ic("award")} Results</button>` : ""}</div>
+    <div class="hd" style="text-align:center">Match Instructions And Rules</div><div class="rules">${esc(m.rules || rule("match") || rule("general"))}</div><div style="height:100px"></div>
+    <div class="sticky">${m.status === "completed" ? `<button class="btn gray" disabled>Match ended</button>` : joined ? `<button class="btn blue" disabled>You've joined this match</button>` : left <= 0 ? `<button class="btn gray" disabled>Match full</button>` : `<button class="btn green" data-act="join" data-v="${m.id}">Join Now • ${m.entryFee ? tk(m.entryFee) : "FREE"}</button>`}</div>`;
+  }));
+}
+
+async function getMatch(id) { const s = await getDoc(doc(db, "matches", id)); return s.exists() ? { id: s.id, ...s.data() } : null; }
+
+async function showRoom(id) {
+  if (!S.joins[id]) return toast("Join the match first to see room details", "err");
+  const r = await getDoc(doc(db, "matches", id, "secret", "room"));
+  const d = r.exists() ? r.data() : {};
+  if (!d.roomId) return msgBox("Room Details", "Room ID and password are not available yet.\n\nThey will appear here shortly before the match starts.", "OK");
+  modal(`${dhead("Room Details")}<div><div class="prow"><span class="muted">Room ID</span><b>${esc(d.roomId)}</b></div><div class="prow"><span class="muted">Password</span><b>${esc(d.roomPass || "—")}</b></div></div><div class="two" style="padding:0"><button class="btn soft" data-act="copy" data-v="${esc(d.roomId)}">Copy ID</button><button class="btn soft" data-act="copy" data-v="${esc(d.roomPass || "")}">Copy Pass</button></div><button class="btn org" data-act="close">Close</button>`);
+}
+async function showPool(id) {
+  const m = await getMatch(id); if (!m) return;
+  const pool = (m.prizePool || []).sort((a, b) => a.rank - b.rank);
+  modal(`${dhead("Prize Pool")}<div>${pool.length ? pool.map((p) => `<div class="prow"><span>${["🥇", "🥈", "🥉"][p.rank - 1] || "🏅"} Rank #${p.rank}</span><b style="color:#e08a00">${tk(p.prize)}</b></div>`).join("") : `<div class="prow"><span>🥇 Winner</span><b style="color:#e08a00">${tk(m.prize)}</b></div>`}<div class="prow"><span>🎯 Per kill</span><b style="color:#14b8a6">${tk(m.perKill)}</b></div></div><button class="btn org" data-act="close">Close</button>`);
+}
+async function showParts(id) {
+  if (!S.joins[id]) return lockBox();
+  const s = await getDocs(query(collection(db, "joins"), where("matchId", "==", id)));
+  const arr = s.docs.map((d) => d.data());
+  modal(`${dhead(`Players (${arr.length})`)}<div>${arr.map((j, i) => `<div class="prow"><span>${i + 1}. ${esc(j.ign || j.username)}</span><span class="muted">@${esc(j.username)}</span></div>`).join("")}</div><button class="btn org" data-act="close">Close</button>`);
+}
+async function showResult(id) {
+  const m = await getMatch(id); if (!m) return;
+  const s = await getDocs(query(collection(db, "joins"), where("matchId", "==", id)));
+  const arr = s.docs.map((d) => d.data()).sort((a, b) => (a.rank || 999) - (b.rank || 999) || (b.kills || 0) - (a.kills || 0));
+  modal(`${dhead(esc(m.title))}<div>${arr.map((j) => `<div class="prow" style="${j.uid === S.u.uid ? "color:#e08a00;font-weight:700" : ""}"><span>${j.rank ? "#" + j.rank : "—"} ${esc(j.ign || j.username)}</span><span>${j.kills || 0} kills • <b class="pos">${tk(j.prize)}</b></span></div>`).join("") || `<div class="empty">No results yet</div>`}</div><button class="btn org" data-act="close">Close</button>`);
+}
+
+// ===================== JOIN =====================
+async function joinFlow(id) {
+  const m = await getMatch(id); if (!m) return;
+  if (S.joins[id]) return toast("You've already joined");
+  const fee = m.entryFee || 0;
+  modal(`${dhead(esc(m.title))}<div><div class="prow"><span class="muted">Entry fee</span><b>${fee ? tk(fee) : "FREE"}</b></div><div class="prow"><span class="muted">Your wallet</span><b>${tk(wallet())}</b></div></div>
+  <div class="lab">Free Fire in-game name</div><input id="jign" value="${esc(S.me?.ign || "")}" placeholder="Enter your in-game name">
+  ${wallet() < fee ? `<p style="color:var(--red);font-weight:600">Not enough balance. Please add money first.</p><button class="btn org" data-act="go" data-v="deposit">Add Money</button>` : `<button class="btn green" id="jgo">Confirm &amp; Join</button>`}<button class="btn soft" data-act="close">Cancel</button>`);
+  const go_ = $("#jgo"); if (!go_) return;
+  go_.onclick = async () => {
+    const ign = $("#jign").value.trim(); if (!ign) return toast("Enter your in-game name", "err");
+    go_.disabled = true;
     try {
-      for (let i = 0; i < js.length; i += 100) {
-        const b = writeBatch(db);
-        js.slice(i, i + 100).forEach((j) => {
-          const r = vals[j.id];
-          b.update(doc(db, "joins", j.id), r);
-          if (r.prize > 0) { b.update(doc(db, "users", j.uid), { winBalance: increment(r.prize), totalWon: increment(r.prize), kills: increment(r.kills) }); b.set(doc(collection(db, "transactions")), tx(j.uid, r.prize, `Match prize: ${m.title}`, "win")); }
-          else if (r.kills) b.update(doc(db, "users", j.uid), { kills: increment(r.kills) });
-          b.set(doc(db, "profiles", j.uid), { totalWon: increment(r.prize), kills: increment(r.kills) }, { merge: true });
-        });
-        await b.commit();
-      }
-      await updateDoc(doc(db, "matches", m.id), { status: "completed", resultDone: true });
-      await loadSet(); await processReferrals();
-      toast("Result saved and prizes paid 🎉", "ok"); closeModal(); nav("matches");
-    } catch (e) { toast("Error: " + e.message, "err"); }
+      await runTransaction(db, async (tx) => {
+        const uref = doc(db, "users", S.u.uid), mref = doc(db, "matches", id), jref = doc(db, "joins", id + "_" + S.u.uid);
+        const [us, ms, js] = await Promise.all([tx.get(uref), tx.get(mref), tx.get(jref)]);
+        if (js.exists()) throw new Error("You've already joined");
+        const mm = ms.data(); if (mm.status !== "upcoming") throw new Error("You can't join this match right now");
+        if ((mm.joined || 0) >= mm.maxPlayers) throw new Error("This match is full");
+        const u = us.data(), f = mm.entryFee || 0;
+        if ((u.balance || 0) + (u.winBalance || 0) < f) throw new Error("Not enough balance");
+        const fromB = Math.min(u.balance || 0, f), fromW = f - fromB;
+        tx.update(uref, { balance: (u.balance || 0) - fromB, winBalance: (u.winBalance || 0) - fromW, ign });
+        tx.update(mref, { joined: (mm.joined || 0) + 1 });
+        tx.set(jref, { matchId: id, uid: S.u.uid, username: u.username, ign, kills: 0, rank: 0, prize: 0, fee: f, createdAt: serverTimestamp() });
+      });
+      if (fee) await addDoc(collection(db, "transactions"), { uid: S.u.uid, type: "join", amount: -fee, note: `Joined match: ${m.title}`, createdAt: serverTimestamp() });
+      toast("Joined successfully", "ok"); closeModal();
+    } catch (e) { toast(errMsg(e), "err"); go_.disabled = false; }
   };
 }
 
-async function cancelMatch(m) {
-  if (!(await confirmBox(`Cancel "${esc(m.title)}" and refund everyone's entry fee?`))) return;
-  const js = await all("joins", query(collection(db, "joins"), where("matchId", "==", m.id)));
-  for (let i = 0; i < js.length; i += 130) {
-    const b = writeBatch(db);
-    js.slice(i, i + 130).forEach((j) => { if (j.fee) { b.update(doc(db, "users", j.uid), { balance: increment(j.fee) }); b.set(doc(collection(db, "transactions")), tx(j.uid, j.fee, `Match cancelled — refund: ${m.title}`, "refund")); } b.delete(doc(db, "joins", j.id)); });
-    await b.commit();
-  }
-  await updateDoc(doc(db, "matches", m.id), { status: "cancelled", joined: 0 });
-  toast("Match cancelled and refunded", "ok"); nav("matches");
+// ===================== MY MATCHES / RESULTS =====================
+function mymatches({ t = "upcoming" } = {}) {
+  view.innerHTML = head("My Matches", { back: false }) + `<div class="tabs">${[["upcoming", "Upcoming"], ["live", "Live"], ["completed", "Completed"]].map(([k, l]) => `<button class="${t === k ? "on" : ""}" data-act="mmtab" data-v="${k}">${l}</button>`).join("")}</div><div class="list" id="ml"><div class="loader">Loading…</div></div>
+  <button class="fab" data-act="support">${supIcon(38)}</button>`;
+  Promise.all(Object.keys(S.joins).map(getMatch)).then((arr) => {
+    const el = $("#ml"); if (!el) return;
+    const f = arr.filter((m) => m && (t === "completed" ? ["completed", "cancelled"].includes(m.status) : m.status === t)).sort((a, b) => t === "completed" ? (toDate(b.startTime) || 0) - (toDate(a.startTime) || 0) : (toDate(a.startTime) || 0) - (toDate(b.startTime) || 0));
+    el.innerHTML = f.length ? f.map((m, i) => mcard(m, i)).join("") : `<div class="empty">No matches here</div>`;
+  });
+}
+acts.mmtab = (v) => { S.cur.p = { t: v }; render(); };
+
+function results({ modeId } = {}) {
+  const mid = modeId || S.modes[0]?.id;
+  view.innerHTML = head("Result", { back: false }) + `<div class="tabs">${S.modes.map((m) => `<button class="${m.id === mid ? "on" : ""}" data-act="rtab" data-v="${m.id}">${esc(m.name)}</button>`).join("")}</div><div class="list" id="ml"><div class="loader">Loading…</div></div>
+  <button class="fab" data-act="support">${supIcon(38)}</button>`;
+  if (!mid) return ($("#ml").innerHTML = `<div class="empty">No modes available</div>`);
+  sub(onSnapshot(query(collection(db, "matches"), where("modeId", "==", mid)), (s) => {
+    const arr = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.status === "completed").sort((a, b) => (toDate(b.startTime) || 0) - (toDate(a.startTime) || 0));
+    const el = $("#ml"); if (!el) return;
+    el.innerHTML = arr.length ? arr.map((m, i) => rcard(m, i)).join("") : `<div class="empty">No results in this mode yet</div>`;
+  }));
+}
+acts.rtab = (v) => { S.cur.p = { modeId: v }; render(); };
+
+// ===================== WALLET (deposit + withdraw) =====================
+function walletPage() {
+  const tiers = S.set.bonusEnabled === false ? [] : (S.set.bonusTiers || []);
+  view.innerHTML = head("Wallet", { back: false }) + `
+  <div class="wcard vip"><span class="vip-tag">♛ VIP</span><small>Total Balance</small><div class="big">${tk(wallet())}</div><div class="wsub"><div>Deposit Balance<b>${tk(S.me?.balance)}</b></div><div>Winning Balance<b>${tk(S.me?.winBalance)}</b></div></div></div>
+  <div class="two"><button class="btn org" data-act="go" data-v="deposit">${ic("down")} Deposit</button><button class="btn" data-act="go" data-v="withdraw">${ic("up")} Withdraw</button></div>
+  ${tiers.length ? `<div class="sec" style="font-size:17px">Deposit Bonus</div><div class="pad"><div class="card" style="padding:6px 16px">${tiers.map((t) => `<div class="prow"><span>Deposit ${t.amt} TK</span><b class="pos">+${t.bonus} TK Extra Bonus</b></div>`).join("")}</div>${rule("bonus") ? `<p class="muted" style="margin-top:10px;white-space:pre-wrap">${esc(rule("bonus"))}</p>` : ""}</div>` : ""}
+  <div class="sec" style="font-size:17px">History</div>
+  <div class="menu"><button data-act="go" data-v="txns"><span class="ic" style="background:#e3f6f1;color:#14b8a6">${ic("receipt")}</span>Transaction History<span class="ch">${ic("chev")}</span></button><button data-act="go" data-v="requests"><span class="ic" style="background:#fff1dc;color:#f08a24">${ic("clock")}</span>Deposit / Withdraw Requests<span class="ch">${ic("chev")}</span></button></div>
+  <button class="fab" data-act="support">${supIcon(38)}</button>`;
 }
 
-// ---------- deposit approve ----------
-async function approveDeposit(d) {
-  await loadSet();
-  if ((await getDoc(doc(db, "deposits", d.id))).data()?.status !== "pending") return toast("Already processed", "err");
-  const bonus = S.set.bonusEnabled === false ? 0 : bonusFor(d.amount, S.set.bonusTiers), b = writeBatch(db);
-  b.update(doc(db, "deposits", d.id), { status: "approved", bonus });
-  b.update(doc(db, "users", d.uid), { balance: increment(d.amount + bonus) });
-  b.set(doc(collection(db, "transactions")), tx(d.uid, d.amount, `Deposit (${d.method})`, "deposit"));
-  if (bonus) b.set(doc(collection(db, "transactions")), tx(d.uid, bonus, "Deposit bonus 🎁", "bonus"));
-  await b.commit(); await processReferrals();
-  toast(`Approved • ${tk(d.amount + bonus)} added`, "ok"); nav("deposits");
+function deposit(p = {}) {
+  const MN = Object.fromEntries(Object.entries(METHODS_ALL).filter(([k]) => pOn(k, "dep")));
+  const m = MN[p.m] ? p.m : Object.keys(MN)[0];
+  if (!m) return (view.innerHTML = head("Deposit") + `<div class="empty">Deposits are currently unavailable.<br>Please try again later.</div>`);
+  const num = S.set.payments?.[m] || "Number not set";
+  view.innerHTML = head("Deposit") + `
+  <div class="pay">${Object.keys(MN).map((k) => `<button class="${k === m ? "on" : ""}" data-act="dm" data-v="${k}">${MN[k]}</button>`).join("")}</div>
+  <div class="dbox ${m}"><div style="text-align:center;font-size:17px;font-weight:700">Enter payment details</div>
+  <input id="trx" placeholder="Transaction ID">
+  <input id="amt" type="number" inputmode="numeric" placeholder="Amount (min ${tk(S.set.minDeposit)})">
+  <div class="steps"><div><i>1</i><span>Dial *247# or open the ${MN[m]} app.</span></div><div><i>2</i><span>Choose <b style="color:#ffe066">Send Money</b>.</span></div><div><i>3</i><span>Enter this number as the recipient:</span></div>
+  <div class="numrow"><b>${esc(num)}</b><button data-act="copy" data-v="${esc(num)}">${ic("copy")} Copy</button></div>
+  <div><i>4</i><span>Confirm with your PIN.</span></div><div><i>5</i><span>Enter the Transaction ID and amount above, then tap VERIFY.</span></div></div></div>
+  <div class="pad" style="margin-top:16px"><button class="btn" id="vgo">VERIFY</button><p class="muted" style="margin-top:10px;text-align:center">Your balance is credited after the admin verifies the payment.</p>${rule("deposit") ? `<div class="rules" style="margin:14px 0 0;font-size:13px">${esc(rule("deposit"))}</div>` : ""}</div>`;
+  $("#vgo").onclick = async () => {
+    const trx = $("#trx").value.trim().toUpperCase(), amount = Number($("#amt").value);
+    if (trx.length < 6) return toast("Enter a valid transaction ID", "err");
+    if (!(amount >= S.set.minDeposit)) return toast(`Minimum deposit is ${tk(S.set.minDeposit)}`, "err");
+    $("#vgo").disabled = true;
+    try {
+      const dup = await getDocs(query(collection(db, "deposits"), where("trxId", "==", trx), limit(1)));
+      if (!dup.empty) throw new Error("This transaction ID was already used");
+      await addDoc(collection(db, "deposits"), { uid: S.u.uid, username: S.me.username, method: m, trxId: trx, amount, status: "pending", createdAt: serverTimestamp() });
+      toast("Request sent. Awaiting verification", "ok"); back();
+    } catch (e) { toast(errMsg(e), "err"); $("#vgo").disabled = false; }
+  };
 }
+acts.dm = (v) => { S.cur.p = { m: v }; render(); };
+
+function withdraw() {
+  const fee = S.set.withdrawFeePct || 0;
+  view.innerHTML = head("Withdraw") + `<div class="wcard vip" style="margin-bottom:16px"><span class="vip-tag">♛ VIP</span><small>Withdrawable (winning balance)</small><div class="big" style="margin-bottom:0">${tk(S.me?.winBalance)}</div></div>
+  <div class="pad" style="display:flex;flex-direction:column;gap:12px"><select id="wm">${Object.entries(METHODS_ALL).filter(([k]) => pOn(k, "wd")).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select>
+  <input id="wn" type="tel" placeholder="Your mobile number (01XXXXXXXXX)"><input id="wa" type="number" placeholder="Amount (min ${tk(S.set.minWithdraw)})">
+  <p class="muted">${fee ? `Withdraw fee: ${fee}% • ` : ""}Minimum ${tk(S.set.minWithdraw)} • Only your winning balance can be withdrawn.</p>${rule("withdraw") ? `<div class="rules" style="margin:0;font-size:13px">${esc(rule("withdraw"))}</div>` : ""}<button class="btn" id="wgo">Send Request</button>
+  <button class="btn soft" data-act="go" data-v="requests">${ic("clock")} My Requests</button></div>`;
+  $("#wgo").onclick = async () => {
+    const amount = Number($("#wa").value), number = $("#wn").value.trim(), method = $("#wm").value;
+    if (!method) return toast("Withdrawals are currently unavailable", "err");
+    if (!/^01\d{9}$/.test(number)) return toast("Enter a valid mobile number", "err");
+    if (!(amount >= S.set.minWithdraw)) return toast(`Minimum withdrawal is ${tk(S.set.minWithdraw)}`, "err");
+    if (amount > (S.me.winBalance || 0)) return toast("Not enough winning balance", "err");
+    $("#wgo").disabled = true;
+    try {
+      const b = writeBatch(db);
+      b.update(doc(db, "users", S.u.uid), { winBalance: (S.me.winBalance || 0) - amount });
+      b.set(doc(collection(db, "withdrawals")), { uid: S.u.uid, username: S.me.username, method, number, amount, fee: Math.round((amount * fee) / 100), status: "pending", createdAt: serverTimestamp() });
+      b.set(doc(collection(db, "transactions")), { uid: S.u.uid, type: "withdraw", amount: -amount, note: `Withdraw request (${method})`, createdAt: serverTimestamp() });
+      await b.commit(); toast("Withdraw request sent", "ok"); back();
+    } catch (e) { toast(errMsg(e), "err"); $("#wgo").disabled = false; }
+  };
+}
+
+function requests() {
+  view.innerHTML = head("My Requests") + `<div class="list" id="ml"><div class="loader">Loading…</div></div>`;
+  Promise.all([getDocs(query(collection(db, "deposits"), where("uid", "==", S.u.uid))), getDocs(query(collection(db, "withdrawals"), where("uid", "==", S.u.uid)))]).then(([d, w]) => {
+    const all = [...d.docs.map((x) => ({ ...x.data(), k: "Deposit", sub: x.data().method + " • " + x.data().trxId })), ...w.docs.map((x) => ({ ...x.data(), k: "Withdraw", sub: x.data().method + " • " + x.data().number }))].sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+    const el = $("#ml"); if (!el) return;
+    el.innerHTML = all.length ? all.map((r) => `<div class="card tx"><div><b>${r.k} • ${tk(r.amount)}</b><div class="muted">${esc(r.sub)}<br>${fmtDT(r.createdAt)}</div></div><span class="st ${r.status}">${STATUS[r.status] || r.status}</span></div>`).join("") : `<div class="empty">No requests yet</div>`;
+  });
+}
+
+// ===================== PROFILE =====================
+function profile() {
+  const me = S.me || {};
+  const items = [["edit", "Edit Profile", "edit", "#ece8fb", "#6d4fd8"], ["award", "Leaderboard", "leaderboard", "#fff4d6", "#e0a100"], ["bell", "Notifications", "notifs", "#ffe8e3", "#e5603f"], ["gift", "Refer & Earn", "refer", "#e3f6f1", "#14b8a6"], ["book", "Terms & Rules", "terms", "#e6eefc", "#3b6fd4"], ["code", "Developer Profile", "developer", "#e1f4fb", "#0ea5e9"]];
+  view.innerHTML = head("Profile", { back: false }) + `<div class="phead">${avatarOf(me, 88)}<div style="font-size:22px;font-weight:800">${esc(me.username)}</div><div class="muted">${esc(me.email)}${me.phone ? " • " + esc(me.phone) : ""}</div></div>
+  <div class="pstats"><div class="ms"><small>Wallet</small><b style="color:#e08a00">${tk(wallet())}</b></div><div class="ms"><small>Total Won</small><b>${tk(me.totalWon)}</b></div><div class="ms"><small>Kills</small><b>${me.kills || 0}</b></div></div>
+  <div class="menu">
+  ${items.map(([i, l, r, bg, fg]) => `<button data-act="go" data-v="${r}"><span class="ic" style="background:${bg};color:${fg}">${ic(i)}</span>${l}<span class="ch">${ic("chev")}</span></button>`).join("")}
+  <button data-act="support"><span class="ic" style="background:#fdf0c9">${supIcon(26)}</span>Customer Support<span class="ch">${ic("chev")}</span></button>
+  <button data-act="telegram"><span class="ic" style="background:#e1f1fb;color:#229ed9">${ic("send")}</span>Telegram Channel<span class="ch">${ic("chev")}</span></button>
+  <button class="danger" data-act="logout"><span class="ic" style="background:#fde2e2;color:var(--red)">${ic("out")}</span>Log Out<span class="ch">${ic("chev")}</span></button></div>`;
+}
+
+function edit() {
+  const me = S.me; let av = me.avatar || 0, photo = me.photo || "";
+  view.innerHTML = head("Edit Profile") + `
+  <div class="card ep-hero">
+    <div class="ep-av"><div id="ph-pv"></div><button type="button" class="ep-cam" id="pup" aria-label="Upload photo">${ic("camera")}</button></div>
+    <div class="ep-name">${esc(me.username)}</div>
+    <div class="muted">Tap the camera to upload a photo from your gallery</div>
+    <button type="button" class="ep-rm" id="prm">Remove photo</button>
+  </div>
+  <input type="file" id="pfile" accept="image/*" style="display:none">
+  <div class="card ep-card"><div class="ep-t">Choose an avatar</div><div class="avgrid">${AVATARS.map((_, i) => avatar(i, 46).replace('class="av"', `class="av" data-act="pickav" data-v="${i}"`)).join("")}</div></div>
+  <div class="card ep-card"><div class="ep-t">Your details</div>
+    <div class="ep-f"><label>In-game name</label><div class="ep-in">${ic("game")}<input id="eign" value="${esc(me.ign || "")}" placeholder="Free Fire name"></div></div>
+    <div class="ep-f"><label>Phone (optional)</label><div class="ep-in">${ic("phone")}<input id="eph" type="tel" value="${esc(me.phone || "")}" placeholder="01XXXXXXXXX"></div></div>
+  </div>
+  <div style="height:120px"></div>
+  <div class="sticky"><button class="btn ep-save" id="esv">Save Changes</button></div>`;
+  const pv = () => { $("#ph-pv").innerHTML = avatarOf({ photo, avatar: av }, 116); $("#prm").style.display = photo ? "inline-block" : "none"; };
+  const mark = () => $$(".avgrid .av").forEach((e) => e.classList.toggle("on", !photo && +e.dataset.v === av));
+  pv(); mark();
+  acts.pickav = (v) => { av = +v; photo = ""; mark(); pv(); };
+  $("#pup").onclick = () => $("#pfile").click();
+  $("#prm").onclick = () => { photo = ""; mark(); pv(); };
+  $("#pfile").onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { photo = await readPhoto(f); mark(); pv(); toast("Photo ready. Tap Save Changes", "ok"); } catch (err) { toast(err.message, "err"); }
+  };
+  $("#esv").onclick = async () => {
+    const btn = $("#esv"); btn.disabled = true;
+    try {
+      const b = writeBatch(db);
+      b.update(doc(db, "users", S.u.uid), { ign: $("#eign").value.trim(), phone: $("#eph").value.trim(), avatar: av, photo });
+      b.set(doc(db, "profiles", S.u.uid), { avatar: av, photo }, { merge: true });
+      await b.commit(); toast("Saved", "ok"); back();
+    } catch (e) { toast(errMsg(e), "err"); btn.disabled = false; }
+  };
+}
+
+function leaderboard() {
+  view.innerHTML = head("Leaderboard") + `<div id="lb"><div class="loader">Loading…</div></div>`;
+  getDocs(query(collection(db, "profiles"), orderBy("totalWon", "desc"), limit(50))).then((s) => {
+    const a = s.docs.map((d) => ({ id: d.id, ...d.data() })), el = $("#lb"); if (!el) return;
+    if (!a.length) return (el.innerHTML = `<div class="empty">No players yet</div>`);
+    const RC = { 1: "#f5b81c", 2: "#a3a8b8", 3: "#d9822b" };
+    const pod = (p, r) => p ? `<div class="c ${r === 1 ? "f" : ""}"><span class="rank" style="background:${RC[r]}">#${r}</span><span class="medal" style="width:${r === 1 ? 84 : 70}px;height:${r === 1 ? 84 : 70}px">${medal(r)}</span><b>${esc(p.username)}</b><span class="tkv">${tk(p.totalWon)}</span></div>` : `<div class="c"></div>`;
+    el.innerHTML = `<div class="card podium">${pod(a[1], 2)}${pod(a[0], 1)}${pod(a[2], 3)}</div><div class="list" style="gap:12px">${a.slice(3).map((p, i) => `<div class="lrow ${p.id === S.u.uid ? "me" : ""}"><span class="r">#${i + 4}</span>${avatarOf(p, 46)}<span class="n">${esc(p.username)}</span><span class="v">${tk(p.totalWon)}</span></div>`).join("")}</div>`;
+  }).catch((e) => toast(errMsg(e), "err"));
+}
+
+function txns() {
+  view.innerHTML = head("Transactions") + `<div class="list" style="gap:12px" id="ml"><div class="loader">Loading…</div></div>`;
+  getDocs(query(collection(db, "transactions"), where("uid", "==", S.u.uid))).then((s) => {
+    const a = s.docs.map((d) => d.data()).sort((x, y) => (toDate(y.createdAt) || 0) - (toDate(x.createdAt) || 0)).slice(0, 100), el = $("#ml"); if (!el) return;
+    el.innerHTML = a.length ? a.map((t) => `<div class="card tx"><div><b>${esc(t.note)}</b><div class="muted">${fmtDT(t.createdAt)}</div></div><span class="${t.amount >= 0 ? "pos" : "neg"}">${t.amount >= 0 ? "+" : "-"}${tk(Math.abs(t.amount))}</span></div>`).join("") : `<div class="empty">No transactions yet</div>`;
+  });
+}
+
+function notifs() {
+  view.innerHTML = head("Notifications") + `<div class="list" style="gap:12px" id="ml"><div class="loader">Loading…</div></div>`;
+  getDocs(collection(db, "notifications")).then((s) => {
+    const a = s.docs.map((d) => d.data()).filter((n) => !n.to || n.to === "all" || n.to === S.u.uid).sort((x, y) => (toDate(y.createdAt) || 0) - (toDate(x.createdAt) || 0)).slice(0, 50), el = $("#ml"); if (!el) return;
+    el.innerHTML = a.length ? a.map((n) => `<div class="card"><b>${esc(n.title)}</b><p class="muted" style="margin-top:4px;white-space:pre-wrap">${esc(n.body)}</p><div class="muted" style="margin-top:6px;font-size:11px">${fmtDT(n.createdAt)}</div></div>`).join("") : `<div class="empty">No notifications</div>`;
+  });
+}
+
+function refer() {
+  if (S.set.referEnabled === false) return (view.innerHTML = head("Refer & Earn") + `<div class="empty">The referral program is currently unavailable.</div>`);
+  const code = S.me.referCode;
+  view.innerHTML = head("Refer & Earn") + `<div class="pad" style="display:flex;flex-direction:column;gap:14px;text-align:center"><div class="wcard" style="margin:0"><div style="font-size:44px">🎁</div><div style="font-size:19px;font-weight:800;margin-top:4px">Earn ${tk(S.set.referBonus)} per referral</div><div style="opacity:.85;margin-top:6px;font-size:13px">Your friend must deposit at least ${tk(S.set.referMinDeposit)} and play 1 match.</div></div>
+  <div class="card"><div class="muted">Your referral code</div><div class="sel" style="font-size:34px;letter-spacing:4px;color:#e08a00;font-weight:800;margin-top:4px">${esc(code)}</div></div><button class="btn" data-act="copy" data-v="${esc(code)}">${ic("copy")} Copy Code</button>${rule("referral") ? `<div class="rules" style="margin:0;text-align:left">${esc(rule("referral"))}</div>` : ""}</div>`;
+}
+
+function terms() {
+  const secs = [["general", "General Rules"], ["match", "Match Rules"], ["deposit", "Deposit Rules"], ["withdraw", "Withdraw Rules"], ["referral", "Referral Rules"], ["bonus", "Bonus Rules"]].filter(([k]) => rule(k));
+  view.innerHTML = head("Terms & Rules") + (secs.map(([k, l]) => `<div class="hd">${l}</div><div class="rules">${esc(rule(k))}</div>`).join("") || `<div class="empty">No rules added yet</div>`) + `<div style="height:30px"></div>`;
+}
+
+function developer() {
+  view.innerHTML = head("Developer Info") + `<div class="dev-page"><div style="padding:0 16px 24px">
+    <div class="dev-banner">
+        <div class="dev-content">
+            <div class="dev-img-wrap">
+                <img src="https://i.ibb.co.com/393jhdjN/1769292209713.jpg" alt="RONI VAI" class="dev-img">
+                <div class="dev-verified" title="Verified Developer"><i class="fas fa-check"></i></div>
+            </div>
+
+            <h2 class="dev-name">RONI VAI</h2>
+            <div class="dev-badge"><i class="fas fa-crown"></i> Elite App Developer</div>
+
+            <div class="dev-stats-grid">
+                <div class="dev-stat-box"><div class="dev-stat-val">100<span>+</span></div><div class="dev-stat-lbl">Projects</div></div>
+                <div class="dev-stat-box"><div class="dev-stat-val">100<span>%</span></div><div class="dev-stat-lbl">Secure</div></div>
+                <div class="dev-stat-box"><div class="dev-stat-val">24<span>/</span>7</div><div class="dev-stat-lbl">Support</div></div>
+            </div>
+
+            <div class="dev-desc-box bangla-text">
+                <div class="dev-desc-text">
+                    <b>প্রিমিয়াম কোয়ালিটি এবং এডভান্সড টেকনোলজি!</b> 🚀<br>
+                    আমি যেকোনো ধরনের প্রফেশনাল অ্যাপ তৈরি করতে পারি। আমার নিজের তৈরি করা <b>২টি AI অ্যাসিস্ট্যান্ট ওয়েবসাইট ও অ্যাপ</b> রয়েছে, যেখানে ক্লিক করে ভয়েসে যা বলবেন, AI অটোমেটিক সেই কাজ করে দেবে!
+                </div>
+                <ul class="dev-services">
+                    <li><i class="fas fa-gamepad"></i> E-Sports & Ludo Tournament App</li>
+                    <li><i class="fas fa-play-circle"></i> Video & Anime Streaming App</li>
+                    <li><i class="fas fa-robot"></i> Voice AI Assistant (Web Speech API)</li>
+                    <li><i class="fas fa-comments-dollar"></i> Chatting & Earning App</li>
+                    <li><i class="fas fa-calculator"></i> Advanced Calculator App</li>
+                    <li><i class="fas fa-shopping-cart"></i> E-Commerce & Business Apps</li>
+                    <li><i class="fas fa-cogs"></i> Advanced Admin Panel & Custom API</li>
+                </ul>
+            </div>
+
+            <button class="contact-btn" onclick="window.open('https://wa.me/8801600678966', '_blank')">
+                <i class="fab fa-whatsapp" style="font-size: 1.6rem;"></i> Message on WhatsApp
+            </button>
+        </div>
+    </div></div></div>`;
+}
+
+const routes = { home, matches, detail, mymatches, results, wallet: walletPage, deposit, withdraw, requests, profile, edit, leaderboard, txns, notifs, refer, terms, developer };
 </script>
-
 </body>
 </html>
