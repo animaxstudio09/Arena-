@@ -1056,6 +1056,7 @@ function edit() {
   <input type="file" id="pfile" accept="image/*" style="display:none">
   <div class="card ep-card"><div class="ep-t">Choose an avatar</div><div class="avgrid">${AVATARS.map((_, i) => avatar(i, 46).replace('class="av"', `class="av" data-act="pickav" data-v="${i}"`)).join("")}</div></div>
   <div class="card ep-card"><div class="ep-t">Your details</div>
+    <div class="ep-f"><label>Username (used to log in)</label><div class="ep-in">${ic("edit")}<input id="eun" value="${esc(me.username || "")}" placeholder="username" autocapitalize="none" autocomplete="off"></div></div>
     <div class="ep-f"><label>In-game name</label><div class="ep-in">${ic("game")}<input id="eign" value="${esc(me.ign || "")}" placeholder="Free Fire name"></div></div>
     <div class="ep-f"><label>Phone (optional)</label><div class="ep-in">${ic("phone")}<input id="eph" type="tel" value="${esc(me.phone || "")}" placeholder="01XXXXXXXXX"></div></div>
   </div>
@@ -1072,10 +1073,24 @@ function edit() {
     try { photo = await readPhoto(f); mark(); pv(); toast("Photo ready. Tap Save Changes", "ok"); } catch (err) { toast(err.message, "err"); }
   };
   $("#esv").onclick = async () => {
-    const btn = $("#esv"), ign = $("#eign").value.trim(), phone = $("#eph").value.trim();
+    const btn = $("#esv"), ign = $("#eign").value.trim(), phone = $("#eph").value.trim(), nu = ($("#eun").value || "").trim().toLowerCase().replace(/\s+/g, "");
     if (phone && !/^[0-9+\-\s]{6,16}$/.test(phone)) return toast("Enter a valid phone number or leave it empty", "err");
+    if (nu !== me.username && !/^[a-z0-9_.]{3,20}$/.test(nu)) return toast("Username must be 3–20 characters: a-z, 0-9, _ or .", "err");
     btn.disabled = true;
     const uref = doc(db, "users", S.u.uid), pref = doc(db, "profiles", S.u.uid), failed = [];
+    if (nu !== me.username) {
+      try {
+        if ((await getDoc(doc(db, "usernames", nu))).exists()) throw new Error("This username is already taken");
+        const oldRef = doc(db, "usernames", me.username), [os, ps] = await Promise.all([getDoc(oldRef), getDoc(pref)]);
+        const b = writeBatch(db);
+        b.set(doc(db, "usernames", nu), { email: S.u.email, uid: S.u.uid });
+        if (os.exists() && os.data().uid === S.u.uid) b.delete(oldRef);
+        b.update(uref, { username: nu });
+        if (ps.exists()) b.update(pref, { username: nu }); else b.set(pref, { username: nu, avatar: av, totalWon: 0, kills: 0 });
+        await b.commit();
+        me.username = nu; toast("Username changed to " + nu, "ok");
+      } catch (e) { console.error("username", e); toast((e.code || "").includes("permission") ? "This username is not available. Try another one" : errMsg(e), "err"); btn.disabled = false; return; }
+    }
     const commit = async (fn) => { const b = writeBatch(db); fn(b); await b.commit(); };
     const must = async (label, fn) => { try { await commit(fn); } catch (e) { console.error(label, e); failed.push(label); } };
     const soft = async (fn) => { try { await commit(fn); } catch (e) { console.error("profiles", e); } };
