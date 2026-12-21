@@ -650,7 +650,10 @@ function pushSetBar(show) {
   else { el.classList.remove("show"); setTimeout(() => { if (!el.classList.contains("show")) el.innerHTML = ""; }, 500); }
 }
 function pushCheck() {
+  // SDK 4 সেকেন্ডে লোড না হলে (অ্যাড-ব্লকার/নেটওয়ার্ক সমস্যা) ব্যানার তবুও দেখাবে, চাপলে কারণ বলবে
+  setTimeout(() => { if (!window.__osReady) pushSetBar(true); }, 4000);
   osDo(async (OS) => {
+    window.__osReady = true;
     let on = false;
     try { on = OS.User.PushSubscription.optedIn === true; } catch {}
     pushSetBar(!on);
@@ -705,13 +708,14 @@ document.addEventListener("click", (e) => {
 
 const acts = {
   back: () => back(), tab: (v) => tab(v), refresh: () => render(),
-  pushsub: () => osDo(async (OS) => {
+  pushsub: () => { if (!window.__osReady) { msgBox("Notifications", "The notification service could not load. Turn off your ad blocker or VPN, or try another browser, then reload the page.", "OK"); return; }
+  osDo(async (OS) => {
     if (!OS.Notifications.isPushSupported()) { msgBox("Notifications", "This browser can't receive push notifications. On iPhone, add this app to your Home Screen first, open it from there, then try again.", "OK"); return; }
     if (OS.Notifications.permissionNative === "denied") { msgBox("Notifications blocked", "Notifications are blocked for this site. Allow them in your browser or phone settings, then tap Turn on again.", "OK"); return; }
     await OS.User.PushSubscription.optIn();
     if (OS.User.PushSubscription.optedIn) { try { OS.User.addTag("username", S.me?.username || ""); } catch {} toast("Notifications turned on", "ok"); }
     pushCheck();
-  }),
+  }); },
   bell: () => { go("notifs"); osDo(async (OS) => { if (OS.Notifications.permission === false && OS.Notifications.permissionNative === "default") await OS.Notifications.requestPermission(); }); },
   go: (v, el) => go(v, el.dataset.p ? JSON.parse(el.dataset.p) : {}),
   close: closeModal, copy: (v) => copy(v),
