@@ -375,7 +375,28 @@ body.auth-on #app{padding-bottom:0;max-width:none}
 .rrow .rkl{color:var(--mut);font-size:12px;white-space:nowrap}
 .rrow b{white-space:nowrap}
 .rc{cursor:default}
+/* home header notification bell */
+.hbell{position:relative;width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#3a3560}
+.hbell:active{background:rgba(120,100,180,.12)}
+.hbell svg{width:24px;height:24px;stroke-width:2.2}
+.hbell .dot{position:absolute;top:3px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:1;display:none;align-items:center;justify-content:center;border:2px solid var(--bg);box-sizing:border-box}
+.hbell.has .dot{display:flex}
 </style>
+<!-- OneSignal Web Push -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function (OneSignal) {
+    await OneSignal.init({
+      appId: "3ec70179-d238-4894-8ada-4c43a2c6b9c6",
+      safari_web_id: "web.onesignal.auto.1cc5c601-0ab1-487a-96d1-0b685be1e018",
+      notifyButton: { enable: false }, // the Home header bell replaces OneSignal's floating button
+      // service worker file is hosted next to this page (works on a domain root or a GitHub Pages sub-folder)
+      serviceWorkerPath: location.pathname.replace(/[^/]*$/, "") + "OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: location.pathname.replace(/[^/]*$/, "") }
+    });
+  });
+</script>
 </head>
 <body>
 <div id="app">
@@ -605,6 +626,21 @@ const dhead = (t) => `<div class="dh"><span class="di">i</span><span>${t}</span>
 const msgBox = (title, body, btn = "Got it") => modal(`${dhead(title)}<div class="dt">${body}</div><button class="btn org" data-act="close">${btn}</button>`);
 const lockBox = () => modal(`${lockArt}<h3>Player list is locked</h3><p>You haven't joined this match yet, so the player list is hidden for fairness and security. Join the match to see every participant.</p><button class="btn" data-act="close">OK</button>`, "dark");
 
+// ---------- OneSignal helpers ----------
+function osDo(fn) {
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async (OS) => { try { await fn(OS); } catch (e) { console.warn("OneSignal", e); } });
+}
+const seenKey = () => "notif_seen_" + (S.u?.uid || "");
+function markNotifsSeen() { try { localStorage.setItem(seenKey(), String(Date.now())); } catch {} const b = $("#bell"); if (b) b.classList.remove("has"); }
+function bellBadge(docs) {
+  const el = $("#bell"); if (!el) return;
+  let seen = null; try { seen = localStorage.getItem(seenKey()); } catch {}
+  if (seen === null) { markNotifsSeen(); return; } // first run: don't flag old history as unread
+  const n = docs.map((d) => d.data()).filter((x) => !x.to || x.to === "all" || x.to === S.u?.uid).filter((x) => (toDate(x.createdAt)?.getTime() || 0) > +seen).length;
+  el.classList.toggle("has", n > 0); el.querySelector(".dot").textContent = n > 9 ? "9+" : n;
+}
+
 // ---------- routing ----------
 function go(name, p = {}) { S.hist.push(S.cur); S.cur = { name, p }; history.pushState(null, ""); render(); }
 function back() { S.cur = S.hist.pop() || { name: "home", p: {} }; render(); }
@@ -637,6 +673,7 @@ document.addEventListener("click", (e) => {
 
 const acts = {
   back: () => back(), tab: (v) => tab(v), refresh: () => render(),
+  bell: () => { go("notifs"); osDo(async (OS) => { if (OS.Notifications.permission === false && OS.Notifications.permissionNative === "default") await OS.Notifications.requestPermission(); }); },
   go: (v, el) => go(v, el.dataset.p ? JSON.parse(el.dataset.p) : {}),
   close: closeModal, copy: (v) => copy(v),
   support: () => window.open(S.set.support, "_blank"),
@@ -722,6 +759,7 @@ function errMsg(e) {
 // ===================== BOOT =====================
 function startSession(u) {
   S.u = u;
+  osDo((OS) => OS.login(u.uid));
   gUnsubs.push(onSnapshot(doc(db, "settings", "app"), (s) => { S.set = { ...DEFAULT_SETTINGS, ...(s.data() || {}) }; applyBrand(S.set); if (S.set.maintenance && S.me?.role !== "admin") maintenance(); }));
   gUnsubs.push(onSnapshot(collection(db, "modes"), (s) => { S.modes = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0)); }));
   gUnsubs.push(onSnapshot(query(collection(db, "joins"), where("uid", "==", u.uid)), (s) => {
@@ -736,7 +774,7 @@ function startSession(u) {
     else if (["profile", "wallet"].includes(S.cur.name)) render();
   }, (e) => { toast(errMsg(e), "err"); splashReady(); }));
 }
-function stopSession() { gUnsubs.forEach((f) => f()); gUnsubs = []; clean(); S.u = null; S.me = null; S.joins = {}; S.noticeShown = false; S.authMode = "login"; authView(); splashReady(); }
+function stopSession() { osDo((OS) => OS.logout()); gUnsubs.forEach((f) => f()); gUnsubs = []; clean(); S.u = null; S.me = null; S.joins = {}; S.noticeShown = false; S.authMode = "login"; authView(); splashReady(); }
 function maintenance() { splashReady(); view.innerHTML = `<div class="empty" style="padding-top:30vh"><div style="font-size:60px">🛠️</div><h2>Under Maintenance</h2><p class="muted">Please check back in a little while.</p></div>`; nav.style.display = "none"; }
 function showNotice() {
   if (S.noticeShown || !S.set.noticeEnabled || !S.set.notice) return;
@@ -756,11 +794,12 @@ if (!configured) {
 // ===================== HOME =====================
 function home() {
   setTimeout(lbShow, 0);
-  view.innerHTML = `<div class="lbslot" style="padding-top:12px"></div><div class="banners" id="bn"></div>
+  view.innerHTML = `<div class="bar l"><h1>${esc(S.set.appName || "Arena Tour")}</h1><button class="hbell" id="bell" data-act="bell" aria-label="Notifications">${ic("bell")}<span class="dot"></span></button></div><div class="lbslot" style="padding-top:0"></div><div class="banners" id="bn"></div>
   <div class="card sup"><div class="ic">${supIcon(36)}</div><div class="t">Need any help?<div class="muted">24/7 Customer Support</div></div><button class="btn sm" data-act="support">Contact ›</button></div>
   <div class="sec">Free Fire</div><div class="grid2" id="modes"><div class="loader" style="grid-column:1/3">Loading…</div></div>
   <button class="fab" data-act="support">${supIcon(38)}</button>`;
   let timer;
+  sub(onSnapshot(collection(db, "notifications"), (s) => bellBadge(s.docs), () => {}));
   sub(onSnapshot(collection(db, "banners"), (s) => {
     const items = s.docs.map((d) => d.data()).filter((b) => b.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
     const el = $("#bn"); if (!el) return;
@@ -1038,7 +1077,7 @@ function requests() {
 // ===================== PROFILE =====================
 function profile() {
   const me = S.me || {};
-  const items = [["edit", "Edit Profile", "edit", "#ece8fb", "#6d4fd8"], ["award", "Leaderboard", "leaderboard", "#fff4d6", "#e0a100"], ["bell", "Notifications", "notifs", "#ffe8e3", "#e5603f"], ["gift", "Refer & Earn", "refer", "#e3f6f1", "#14b8a6"], ["book", "Terms & Rules", "terms", "#e6eefc", "#3b6fd4"], ["code", "Developer Profile", "developer", "#e1f4fb", "#0ea5e9"]];
+  const items = [["edit", "Edit Profile", "edit", "#ece8fb", "#6d4fd8"], ["award", "Leaderboard", "leaderboard", "#fff4d6", "#e0a100"], ["gift", "Refer & Earn", "refer", "#e3f6f1", "#14b8a6"], ["book", "Terms & Rules", "terms", "#e6eefc", "#3b6fd4"], ["code", "Developer Profile", "developer", "#e1f4fb", "#0ea5e9"]];
   view.innerHTML = head("Profile", { back: false }) + `<div class="phead">${avatarOf(me, 88)}<div style="font-size:22px;font-weight:800">${esc(me.username)}</div><div class="muted">${esc(me.email)}${me.phone ? " • " + esc(me.phone) : ""}</div></div>
   <div class="pstats"><div class="ms"><small>Wallet</small><b style="color:#e08a00">${tk(wallet())}</b></div><div class="ms"><small>Total Won</small><b>${tk(me.totalWon)}</b></div><div class="ms"><small>Kills</small><b>${me.kills || 0}</b></div></div>
   <div class="menu">
@@ -1201,6 +1240,7 @@ function txns() {
 }
 
 function notifs() {
+  markNotifsSeen();
   view.innerHTML = head("Notifications") + `<div class="list" style="gap:12px" id="ml"><div class="loader">Loading…</div></div>`;
   getDocs(collection(db, "notifications")).then((s) => {
     const a = s.docs.map((d) => d.data()).filter((n) => !n.to || n.to === "all" || n.to === S.u.uid).sort((x, y) => (toDate(y.createdAt) || 0) - (toDate(x.createdAt) || 0)).slice(0, 50), el = $("#ml"); if (!el) return;
