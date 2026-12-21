@@ -649,6 +649,17 @@ function pushSetBar(show) {
   if (show) requestAnimationFrame(() => el.classList.add("show"));
   else { el.classList.remove("show"); setTimeout(() => { if (!el.classList.contains("show")) el.innerHTML = ""; }, 500); }
 }
+// সাবস্ক্রাইবার গোনার জন্য: ইউজারের অবস্থা Firestore-এ (pushSubs/{uid}) জমা হয়; শুধু অবস্থা বদলালে লেখে
+async function pushSync(on) {
+  if (!S.u || !S.me) return;
+  const k = "push_sync_" + S.u.uid; let last = null;
+  try { last = localStorage.getItem(k); } catch {}
+  if (on ? last === "1" : last !== "1") return;
+  try {
+    await F.setDoc(doc(db, "pushSubs", S.u.uid), { uid: S.u.uid, username: String(S.me.username || "").slice(0, 30), on: !!on, updatedAt: serverTimestamp() });
+    try { localStorage.setItem(k, on ? "1" : "0"); } catch {}
+  } catch (e) { console.warn("pushSync", e); }
+}
 function pushCheck() {
   // SDK 4 সেকেন্ডে লোড না হলে (অ্যাড-ব্লকার/নেটওয়ার্ক সমস্যা) ব্যানার তবুও দেখাবে, চাপলে কারণ বলবে
   setTimeout(() => { if (!window.__osReady) pushSetBar(true); }, 4000);
@@ -657,6 +668,7 @@ function pushCheck() {
     let on = false;
     try { on = OS.User.PushSubscription.optedIn === true; } catch {}
     pushSetBar(!on);
+    pushSync(on);
   });
 }
 function pushWire() {
@@ -721,7 +733,7 @@ const acts = {
   close: closeModal, copy: (v) => copy(v),
   support: () => window.open(S.set.support, "_blank"),
   telegram: () => window.open(S.set.telegram, "_blank"),
-  logout: async () => { await A.signOut(auth); },
+  logout: async () => { try { await pushSync(false); } catch {} await A.signOut(auth); },
   match: (v) => go("detail", { id: v }), join: (v) => joinFlow(v), room: (v) => showRoom(v),
   pool: (v) => showPool(v), parts: (v) => showParts(v), result: (v) => showResult(v),
   mode: (v) => go("matches", { modeId: v }),
