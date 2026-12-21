@@ -381,6 +381,16 @@ body.auth-on #app{padding-bottom:0;max-width:none}
 .hbell svg{width:24px;height:24px;stroke-width:2.2}
 .hbell .dot{position:absolute;top:3px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:1;display:none;align-items:center;justify-content:center;border:2px solid var(--bg);box-sizing:border-box}
 .hbell.has .dot{display:flex}
+/* push-subscribe banner (home, hidden automatically once subscribed) */
+.pushbar{margin:0 16px;overflow:hidden;max-height:0;opacity:0;transition:max-height .45s ease,opacity .35s ease,margin .45s ease}
+.pushbar.show{max-height:140px;opacity:1;margin:0 16px 14px}
+.pushbar .pb{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#4f46e5,#8b5cf6);color:#fff;box-shadow:var(--sh)}
+.pushbar .pi{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
+.pushbar .pi svg{width:22px;height:22px}
+.pushbar .pt{flex:1;min-width:0;font-weight:700;font-size:13px;line-height:1.3}
+.pushbar .pt span{display:block;font-weight:500;font-size:11.5px;opacity:.85;margin-top:2px}
+.pushbar .pbtn{background:#fff;color:var(--ind);font-weight:800;font-size:12px;padding:9px 14px;border-radius:999px;flex:none}
+.pushbar .pbtn:active{transform:scale(.96)}
 </style>
 <!-- OneSignal Web Push -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -631,6 +641,28 @@ function osDo(fn) {
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.OneSignalDeferred.push(async (OS) => { try { await fn(OS); } catch (e) { console.warn("OneSignal", e); } });
 }
+// ---------- Push subscribe banner ----------
+let pushWired = false;
+function pushSetBar(show) {
+  const el = $("#pushbar"); if (!el) return;
+  if (show && !el.firstChild) el.innerHTML = `<div class="pb"><span class="pi">${ic("bell")}</span><div class="pt">Turn on notifications<span>Get match, room &amp; reward alerts instantly</span></div><button class="pbtn" data-act="pushsub">Turn on</button></div>`;
+  if (show) requestAnimationFrame(() => el.classList.add("show"));
+  else { el.classList.remove("show"); setTimeout(() => { if (!el.classList.contains("show")) el.innerHTML = ""; }, 500); }
+}
+function pushCheck() {
+  osDo(async (OS) => {
+    let on = false;
+    try { on = OS.User.PushSubscription.optedIn === true; } catch {}
+    pushSetBar(!on);
+  });
+}
+function pushWire() {
+  osDo((OS) => {
+    if (pushWired) return; pushWired = true;
+    OS.User.PushSubscription.addEventListener("change", () => pushCheck());
+    OS.Notifications.addEventListener("permissionChange", () => pushCheck());
+  });
+}
 const seenKey = () => "notif_seen_" + (S.u?.uid || "");
 function markNotifsSeen() { try { localStorage.setItem(seenKey(), String(Date.now())); } catch {} const b = $("#bell"); if (b) b.classList.remove("has"); }
 function bellBadge(docs) {
@@ -673,6 +705,13 @@ document.addEventListener("click", (e) => {
 
 const acts = {
   back: () => back(), tab: (v) => tab(v), refresh: () => render(),
+  pushsub: () => osDo(async (OS) => {
+    if (!OS.Notifications.isPushSupported()) { msgBox("Notifications", "This browser can't receive push notifications. On iPhone, add this app to your Home Screen first, open it from there, then try again.", "OK"); return; }
+    if (OS.Notifications.permissionNative === "denied") { msgBox("Notifications blocked", "Notifications are blocked for this site. Allow them in your browser or phone settings, then tap Turn on again.", "OK"); return; }
+    await OS.User.PushSubscription.optIn();
+    if (OS.User.PushSubscription.optedIn) { try { OS.User.addTag("username", S.me?.username || ""); } catch {} toast("Notifications turned on", "ok"); }
+    pushCheck();
+  }),
   bell: () => { go("notifs"); osDo(async (OS) => { if (OS.Notifications.permission === false && OS.Notifications.permissionNative === "default") await OS.Notifications.requestPermission(); }); },
   go: (v, el) => go(v, el.dataset.p ? JSON.parse(el.dataset.p) : {}),
   close: closeModal, copy: (v) => copy(v),
@@ -760,6 +799,7 @@ function errMsg(e) {
 function startSession(u) {
   S.u = u;
   osDo((OS) => OS.login(u.uid));
+  pushWire();
   gUnsubs.push(onSnapshot(doc(db, "settings", "app"), (s) => { S.set = { ...DEFAULT_SETTINGS, ...(s.data() || {}) }; applyBrand(S.set); if (S.set.maintenance && S.me?.role !== "admin") maintenance(); }));
   gUnsubs.push(onSnapshot(collection(db, "modes"), (s) => { S.modes = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0)); }));
   gUnsubs.push(onSnapshot(query(collection(db, "joins"), where("uid", "==", u.uid)), (s) => {
@@ -794,11 +834,12 @@ if (!configured) {
 // ===================== HOME =====================
 function home() {
   setTimeout(lbShow, 0);
-  view.innerHTML = `<div class="bar l"><h1>${esc(S.set.appName || "Arena Tour")}</h1><button class="hbell" id="bell" data-act="bell" aria-label="Notifications">${ic("bell")}<span class="dot"></span></button></div><div class="lbslot" style="padding-top:0"></div><div class="banners" id="bn"></div>
+  view.innerHTML = `<div class="bar l"><h1>${esc(S.set.appName || "Arena Tour")}</h1><button class="hbell" id="bell" data-act="bell" aria-label="Notifications">${ic("bell")}<span class="dot"></span></button></div><div class="pushbar" id="pushbar"></div><div class="lbslot" style="padding-top:0"></div><div class="banners" id="bn"></div>
   <div class="card sup"><div class="ic">${supIcon(36)}</div><div class="t">Need any help?<div class="muted">24/7 Customer Support</div></div><button class="btn sm" data-act="support">Contact ›</button></div>
   <div class="sec">Free Fire</div><div class="grid2" id="modes"><div class="loader" style="grid-column:1/3">Loading…</div></div>
   <button class="fab" data-act="support">${supIcon(38)}</button>`;
   let timer;
+  pushCheck();
   sub(onSnapshot(collection(db, "notifications"), (s) => bellBadge(s.docs), () => {}));
   sub(onSnapshot(collection(db, "banners"), (s) => {
     const items = s.docs.map((d) => d.data()).filter((b) => b.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
