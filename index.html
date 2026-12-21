@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#f5f0fb">
 <title>Arena Tour</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link id="apple-icon" rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arena Tour">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
@@ -407,6 +412,67 @@ body.auth-on #app{padding-bottom:0;max-width:none}
     });
   });
 </script>
+<style>
+#inst{position:fixed;inset:0;z-index:99990;background:rgba(20,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
+#inst .sheet{width:100%;max-width:480px;background:#fff;border-radius:26px 26px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
+#inst img{width:76px;height:76px;border-radius:20px;box-shadow:var(--sh)}
+#inst h3{font-size:19px;margin:12px 0 4px}
+#inst .how{text-align:left;background:var(--soft);border-radius:14px;padding:12px 12px 12px 30px;margin-top:14px;display:none}
+#inst .btn{margin-top:14px}
+#inst .later{margin-top:6px;padding:10px;width:100%;color:var(--mut);font-weight:600}
+</style>
+<script>
+// ---------- অ্যাপ ইনস্টল ----------
+(function () {
+  var prompt_ = null, KEY = "app_installed", LATER = "app_later";
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var standalone = function () { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; };
+  window.isAppInstalled = function () { return standalone() || get(KEY) === "1"; };
+
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); prompt_ = e; set(KEY, "0"); });
+  addEventListener("appinstalled", function () { set(KEY, "1"); prompt_ = null; close(); });
+
+  function close() { var el = document.getElementById("inst"); if (el) el.remove(); }
+
+  function steps() {
+    var ua = navigator.userAgent;
+    if (/FBAN|FBAV|Instagram|Messenger|; wv\)/.test(ua)) return ["Tap the ⋮ or ··· menu", "Choose “Open in Chrome” (or your browser)", "Tap Install again there"];
+    if (/iPhone|iPad|iPod/.test(ua)) return ["Tap the Share button", "Choose “Add to Home Screen”", "Tap Add"];
+    return ["Tap the ⋮ menu in Chrome", "Choose “Install app” or “Add to Home screen”", "Tap Install"];
+  }
+
+  function open() {
+    close();
+    var el = document.createElement("div"); el.id = "inst";
+    el.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="Install app"><img src="icon-192.png" alt=""><h3>Install Arena Tour</h3><div class="muted">Open it from your home screen and get match alerts as an app.</div><ol class="how"></ol><button class="btn" type="button">Install</button><button class="later" type="button">Not now</button></div>';
+    document.body.appendChild(el);
+    el.querySelector(".later").onclick = function () { set(LATER, Date.now()); close(); };
+    var btn = el.querySelector(".btn"), how = el.querySelector(".how");
+    btn.onclick = function () {
+      if (prompt_) {
+        var p = prompt_; prompt_ = null; p.prompt();
+        p.userChoice.then(function (c) { if (c.outcome !== "accepted") set(LATER, Date.now()); close(); });
+      } else if (how.style.display === "block") close();
+      else {
+        how.innerHTML = steps().map(function (t) { return "<li>" + t + "</li>"; }).join("");
+        how.style.display = "block"; btn.textContent = "Got it";
+      }
+    };
+  }
+  window.openInstall = open;
+
+  // fresh = নতুন অ্যাকাউন্ট (সাথে সাথে দেখাবে); নাহলে দিনে একবার
+  var timer;
+  window.appInstallOffer = function (fresh) {
+    if (window.isAppInstalled()) return;
+    if (!fresh && Date.now() - (+get(LATER) || 0) < 86400000) return;
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!document.getElementById("inst")) open(); }, 2500);
+  };
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-install]")) open(); });
+})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -796,6 +862,7 @@ async function submitAuth(e) {
       b.set(doc(db, "usernames", uname), { email, uid });
       await b.commit();
       toast("Account created", "ok");
+      window.appInstallOffer?.(true);
     }
   } catch (err) { toast(errMsg(err), "err"); }
   const b2 = $("#f_go"); if (b2) b2.disabled = false;
@@ -850,6 +917,7 @@ if (!configured) {
 // ===================== HOME =====================
 function home() {
   setTimeout(lbShow, 0);
+  window.appInstallOffer?.(false);
   view.innerHTML = `<div class="bar l"><h1>${esc(S.set.appName || "Arena Tour")}</h1><button class="hbell" id="bell" data-act="bell" aria-label="Notifications">${ic("bell")}<span class="dot"></span></button></div><div class="pushbar" id="pushbar"></div><div class="lbslot" style="padding-top:0"></div><div class="banners" id="bn"></div>
   <div class="card sup"><div class="ic">${supIcon(36)}</div><div class="t">Need any help?<div class="muted">24/7 Customer Support</div></div><button class="btn sm" data-act="support">Contact ›</button></div>
   <div class="sec">Free Fire</div><div class="grid2" id="modes"><div class="loader" style="grid-column:1/3">Loading…</div></div>
@@ -1141,6 +1209,7 @@ function profile() {
   ${items.map(([i, l, r, bg, fg]) => `<button data-act="go" data-v="${r}"><span class="ic" style="background:${bg};color:${fg}">${ic(i)}</span>${l}<span class="ch">${ic("chev")}</span></button>`).join("")}
   <button data-act="support"><span class="ic" style="background:#fdf0c9">${supIcon(26)}</span>Customer Support<span class="ch">${ic("chev")}</span></button>
   <button data-act="telegram"><span class="ic" style="background:#e1f1fb;color:#229ed9">${ic("send")}</span>Telegram Channel<span class="ch">${ic("chev")}</span></button>
+  ${window.isAppInstalled?.() ? "" : `<button data-install><span class="ic" style="background:var(--indsoft);color:var(--ind)">⬇</span>Install App<span class="ch">${ic("chev")}</span></button>`}
   <button class="danger" data-act="logout"><span class="ic" style="background:#fde2e2;color:var(--red)">${ic("out")}</span>Log Out<span class="ch">${ic("chev")}</span></button></div>`;
 }
 
