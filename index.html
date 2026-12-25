@@ -923,17 +923,14 @@ function mymatches({ t = "upcoming" } = {}) {
 }
 acts.mmtab = (v) => { S.cur.p = { t: v }; render(); };
 
-const tgH = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const NOTIFY_URL = "https://arena-tour.freefire368401.workers.dev/notify";
 async function tgNotify(kind, d) {
   try {
-    const c = (await getDoc(doc(db, "private", "telegram"))).data();
-    if (!c || !c.on || !c.token || !c.chatId) return;
-    const app = tgH(S.set.appName || "App");
-    const text = kind === "deposit"
-      ? `💰 <b>New Deposit Request</b> (${app})\n👤 User: <b>${tgH(d.username)}</b>\n💳 Method: ${tgH(d.method)}\n🧾 Trx ID: <code>${tgH(d.trx ?? d.trxId)}</code>\n💵 Amount: <b>${d.amount} TK</b>`
-      : `💸 <b>New Withdraw Request</b> (${app})\n👤 User: <b>${tgH(d.username)}</b>\n💳 Method: ${tgH(d.method)}\n📱 Number: <code>${tgH(d.number)}</code>\n💵 Amount: <b>${d.amount} TK</b>\n🏷 Fee: ${d.fee} TK → Send: <b>${d.amount - d.fee} TK</b>`;
-    await fetch(`https://api.telegram.org/bot${encodeURIComponent(c.token)}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: c.chatId, text, parse_mode: "HTML" }), keepalive: true });
-  } catch (e) { console.warn("tg", e); }
+    const idToken = await S.u.getIdToken();
+    const r = await fetch(NOTIFY_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` }, body: JSON.stringify({ kind, id: d.id }), keepalive: true });
+    const res = await r.text();
+    if (res !== "sent") console.warn("notify", r.status, res);
+  } catch (e) { console.warn("notify", e); }
 }
 function resultExpired(m) {
   const h = Number(S.set.resultKeepHours ?? 10); if (!(h > 0)) return false;
@@ -987,11 +984,11 @@ function deposit(p = {}) {
     $("#vgo").disabled = true;
     try {
       // one batch: reserving the Transaction ID fails if it was used before, so the same ID can never be used twice
-      const b = writeBatch(db);
+      const b = writeBatch(db); const ref = doc(collection(db, "deposits"));
       b.set(doc(db, "trxUsed", trx), { uid: S.u.uid });
-      b.set(doc(collection(db, "deposits")), { uid: S.u.uid, username: S.me.username, method: m, trxId: trx, amount, status: "pending", createdAt: serverTimestamp() });
+      b.set(ref, { uid: S.u.uid, username: S.me.username, method: m, trxId: trx, amount, status: "pending", createdAt: serverTimestamp() });
       await b.commit();
-      tgNotify("deposit", { username: S.me.username, method: m, trx, amount });
+      tgNotify("deposit", { id: ref.id, username: S.me.username, method: m, trx, amount });
       toast("Request sent. Awaiting verification", "ok"); back();
     } catch (e) { toast((e.code || "").includes("permission") ? "This transaction ID was already used" : errMsg(e), "err"); $("#vgo").disabled = false; }
   };
@@ -1013,11 +1010,11 @@ function withdraw() {
     if (amount > (S.me.winBalance || 0)) return toast("Not enough winning balance", "err");
     $("#wgo").disabled = true;
     try {
-      const b = writeBatch(db);
+      const b = writeBatch(db); const ref = doc(collection(db, "withdrawals"));
       b.update(doc(db, "users", S.u.uid), { winBalance: (S.me.winBalance || 0) - amount });
-      b.set(doc(collection(db, "withdrawals")), { uid: S.u.uid, username: S.me.username, method, number, amount, fee: Math.round((amount * fee) / 100), status: "pending", createdAt: serverTimestamp() });
+      b.set(ref, { uid: S.u.uid, username: S.me.username, method, number, amount, fee: Math.round((amount * fee) / 100), status: "pending", createdAt: serverTimestamp() });
       b.set(doc(collection(db, "transactions")), { uid: S.u.uid, type: "withdraw", amount: -amount, note: `Withdraw request (${method})`, createdAt: serverTimestamp() });
-      await b.commit(); tgNotify("withdraw", { username: S.me.username, method, number, amount, fee: Math.round((amount * fee) / 100) }); toast("Withdraw request sent", "ok"); back();
+      await b.commit(); tgNotify("withdraw", { id: ref.id, username: S.me.username, method, number, amount, fee: Math.round((amount * fee) / 100) }); toast("Withdraw request sent", "ok"); back();
     } catch (e) { toast(errMsg(e), "err"); $("#wgo").disabled = false; }
   };
 }
