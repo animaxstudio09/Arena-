@@ -1,4 +1,4 @@
-// Cloudflare Worker: Telegram থেকে ডিপোজিট/উইথড্র অ্যাপ্রুভ-রিজেক্ট
+// Cloudflare Worker: Telegram থেকে ডিপোজিট/উইথড্র অ্যাপ্রুভ-রিজেক্ট 
 // Secrets: BOT_TOKEN, CHAT_ID, WEBHOOK_SECRET, FIREBASE_SA
 const API_KEY = "AIzaSyDZsMSi1eFNTZbw3m_BnjzWQYvkJyMt68g"; // Firebase web key (public)
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization,Content-Type", "Access-Control-Allow-Methods": "POST,OPTIONS" };
