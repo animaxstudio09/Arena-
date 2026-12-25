@@ -5,7 +5,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const COL = { d: "deposits", w: "withdrawals" };
 let cached = { t: "", exp: 0 };
 
-export default {
+export default { 
   async fetch(req, env) {
     const url = new URL(req.url);
     const out = (b, s = 200) => new Response(b, { status: s, headers: CORS });
