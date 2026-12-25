@@ -5,11 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#f5f0fb">
 <title>Arena Tour</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link id="apple-icon" rel="apple-touch-icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Arena Tour">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
@@ -380,99 +375,7 @@ body.auth-on #app{padding-bottom:0;max-width:none}
 .rrow .rkl{color:var(--mut);font-size:12px;white-space:nowrap}
 .rrow b{white-space:nowrap}
 .rc{cursor:default}
-/* home header notification bell */
-.hbell{position:relative;width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#3a3560}
-.hbell:active{background:rgba(120,100,180,.12)}
-.hbell svg{width:24px;height:24px;stroke-width:2.2}
-.hbell .dot{position:absolute;top:3px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:1;display:none;align-items:center;justify-content:center;border:2px solid var(--bg);box-sizing:border-box}
-.hbell.has .dot{display:flex}
-/* push-subscribe banner (home, hidden automatically once subscribed) */
-.pushbar{margin:0 16px;overflow:hidden;max-height:0;opacity:0;transition:max-height .45s ease,opacity .35s ease,margin .45s ease}
-.pushbar.show{max-height:140px;opacity:1;margin:0 16px 14px}
-.pushbar .pb{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#4f46e5,#8b5cf6);color:#fff;box-shadow:var(--sh)}
-.pushbar .pi{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
-.pushbar .pi svg{width:22px;height:22px}
-.pushbar .pt{flex:1;min-width:0;font-weight:700;font-size:13px;line-height:1.3}
-.pushbar .pt span{display:block;font-weight:500;font-size:11.5px;opacity:.85;margin-top:2px}
-.pushbar .pbtn{background:#fff;color:var(--ind);font-weight:800;font-size:12px;padding:9px 14px;border-radius:999px;flex:none}
-.pushbar .pbtn:active{transform:scale(.96)}
 </style>
-<!-- OneSignal Web Push -->
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function (OneSignal) {
-    await OneSignal.init({
-      appId: "3ec70179-d238-4894-8ada-4c43a2c6b9c6",
-      safari_web_id: "web.onesignal.auto.1cc5c601-0ab1-487a-96d1-0b685be1e018",
-      notifyButton: { enable: false }, // the Home header bell replaces OneSignal's floating button
-      // service worker file is hosted next to this page (works on a domain root or a GitHub Pages sub-folder)
-      serviceWorkerPath: location.pathname.replace(/[^/]*$/, "") + "OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: location.pathname.replace(/[^/]*$/, "") }
-    });
-  });
-</script>
-<style>
-#inst{position:fixed;inset:0;z-index:99990;background:rgba(20,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
-#inst .sheet{width:100%;max-width:480px;background:#fff;border-radius:26px 26px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
-#inst img{width:76px;height:76px;border-radius:20px;box-shadow:var(--sh)}
-#inst h3{font-size:19px;margin:12px 0 4px}
-#inst .how{text-align:left;background:var(--soft);border-radius:14px;padding:12px 12px 12px 30px;margin-top:14px;display:none}
-#inst .btn{margin-top:14px}
-#inst .later{margin-top:6px;padding:10px;width:100%;color:var(--mut);font-weight:600}
-</style>
-<script>
-// ---------- অ্যাপ ইনস্টল ----------
-(function () {
-  var prompt_ = null, KEY = "app_installed", LATER = "app_later";
-  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
-  var standalone = function () { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; };
-  window.isAppInstalled = function () { return standalone() || get(KEY) === "1"; };
-
-  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); prompt_ = e; set(KEY, "0"); });
-  addEventListener("appinstalled", function () { set(KEY, "1"); prompt_ = null; close(); });
-
-  function close() { var el = document.getElementById("inst"); if (el) el.remove(); }
-
-  function steps() {
-    var ua = navigator.userAgent;
-    if (/FBAN|FBAV|Instagram|Messenger|; wv\)/.test(ua)) return ["Tap the ⋮ or ··· menu", "Choose “Open in Chrome” (or your browser)", "Tap Install again there"];
-    if (/iPhone|iPad|iPod/.test(ua)) return ["Tap the Share button", "Choose “Add to Home Screen”", "Tap Add"];
-    return ["Tap the ⋮ menu in Chrome", "Choose “Install app” or “Add to Home screen”", "Tap Install"];
-  }
-
-  function open() {
-    close();
-    var el = document.createElement("div"); el.id = "inst";
-    el.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="Install app"><img src="icon-192.png" alt=""><h3>Install Arena Tour</h3><div class="muted">Open it from your home screen and get match alerts as an app.</div><ol class="how"></ol><button class="btn" type="button">Install</button><button class="later" type="button">Not now</button></div>';
-    document.body.appendChild(el);
-    el.querySelector(".later").onclick = function () { set(LATER, Date.now()); close(); };
-    var btn = el.querySelector(".btn"), how = el.querySelector(".how");
-    btn.onclick = function () {
-      if (prompt_) {
-        var p = prompt_; prompt_ = null; p.prompt();
-        p.userChoice.then(function (c) { if (c.outcome !== "accepted") set(LATER, Date.now()); close(); });
-      } else if (how.style.display === "block") close();
-      else {
-        how.innerHTML = steps().map(function (t) { return "<li>" + t + "</li>"; }).join("");
-        how.style.display = "block"; btn.textContent = "Got it";
-      }
-    };
-  }
-  window.openInstall = open;
-
-  // fresh = নতুন অ্যাকাউন্ট (সাথে সাথে দেখাবে); নাহলে দিনে একবার
-  var timer;
-  window.appInstallOffer = function (fresh) {
-    if (window.isAppInstalled()) return;
-    if (!fresh && Date.now() - (+get(LATER) || 0) < 86400000) return;
-    clearTimeout(timer);
-    timer = setTimeout(function () { if (!document.getElementById("inst")) open(); }, 2500);
-  };
-  document.addEventListener("click", function (e) { if (e.target.closest("[data-install]")) open(); });
-})();
-</script>
 </head>
 <body>
 <div id="app">
@@ -702,58 +605,6 @@ const dhead = (t) => `<div class="dh"><span class="di">i</span><span>${t}</span>
 const msgBox = (title, body, btn = "Got it") => modal(`${dhead(title)}<div class="dt">${body}</div><button class="btn org" data-act="close">${btn}</button>`);
 const lockBox = () => modal(`${lockArt}<h3>Player list is locked</h3><p>You haven't joined this match yet, so the player list is hidden for fairness and security. Join the match to see every participant.</p><button class="btn" data-act="close">OK</button>`, "dark");
 
-// ---------- OneSignal helpers ----------
-function osDo(fn) {
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  window.OneSignalDeferred.push(async (OS) => { try { await fn(OS); } catch (e) { console.warn("OneSignal", e); } });
-}
-// ---------- Push subscribe banner ----------
-let pushWired = false;
-function pushSetBar(show) {
-  const el = $("#pushbar"); if (!el) return;
-  if (show && !el.firstChild) el.innerHTML = `<div class="pb"><span class="pi">${ic("bell")}</span><div class="pt">Turn on notifications<span>Get match, room &amp; reward alerts instantly</span></div><button class="pbtn" data-act="pushsub">Turn on</button></div>`;
-  if (show) requestAnimationFrame(() => el.classList.add("show"));
-  else { el.classList.remove("show"); setTimeout(() => { if (!el.classList.contains("show")) el.innerHTML = ""; }, 500); }
-}
-// সাবস্ক্রাইবার গোনার জন্য: ইউজারের অবস্থা Firestore-এ (pushSubs/{uid}) জমা হয়; শুধু অবস্থা বদলালে লেখে
-async function pushSync(on) {
-  if (!S.u || !S.me) return;
-  const k = "push_sync_" + S.u.uid; let last = null;
-  try { last = localStorage.getItem(k); } catch {}
-  if (on ? last === "1" : last !== "1") return;
-  try {
-    await F.setDoc(doc(db, "pushSubs", S.u.uid), { uid: S.u.uid, username: String(S.me.username || "").slice(0, 30), on: !!on, updatedAt: serverTimestamp() });
-    try { localStorage.setItem(k, on ? "1" : "0"); } catch {}
-  } catch (e) { console.warn("pushSync", e); }
-}
-function pushCheck() {
-  // SDK 4 সেকেন্ডে লোড না হলে (অ্যাড-ব্লকার/নেটওয়ার্ক সমস্যা) ব্যানার তবুও দেখাবে, চাপলে কারণ বলবে
-  setTimeout(() => { if (!window.__osReady) pushSetBar(true); }, 4000);
-  osDo(async (OS) => {
-    window.__osReady = true;
-    let on = false;
-    try { on = OS.User.PushSubscription.optedIn === true; } catch {}
-    pushSetBar(!on);
-    pushSync(on);
-  });
-}
-function pushWire() {
-  osDo((OS) => {
-    if (pushWired) return; pushWired = true;
-    OS.User.PushSubscription.addEventListener("change", () => pushCheck());
-    OS.Notifications.addEventListener("permissionChange", () => pushCheck());
-  });
-}
-const seenKey = () => "notif_seen_" + (S.u?.uid || "");
-function markNotifsSeen() { try { localStorage.setItem(seenKey(), String(Date.now())); } catch {} const b = $("#bell"); if (b) b.classList.remove("has"); }
-function bellBadge(docs) {
-  const el = $("#bell"); if (!el) return;
-  let seen = null; try { seen = localStorage.getItem(seenKey()); } catch {}
-  if (seen === null) { markNotifsSeen(); return; } // first run: don't flag old history as unread
-  const n = docs.map((d) => d.data()).filter((x) => !x.to || x.to === "all" || x.to === S.u?.uid).filter((x) => (toDate(x.createdAt)?.getTime() || 0) > +seen).length;
-  el.classList.toggle("has", n > 0); el.querySelector(".dot").textContent = n > 9 ? "9+" : n;
-}
-
 // ---------- routing ----------
 function go(name, p = {}) { S.hist.push(S.cur); S.cur = { name, p }; history.pushState(null, ""); render(); }
 function back() { S.cur = S.hist.pop() || { name: "home", p: {} }; render(); }
@@ -786,20 +637,11 @@ document.addEventListener("click", (e) => {
 
 const acts = {
   back: () => back(), tab: (v) => tab(v), refresh: () => render(),
-  pushsub: () => { if (!window.__osReady) { msgBox("Notifications", "The notification service could not load. Turn off your ad blocker or VPN, or try another browser, then reload the page.", "OK"); return; }
-  osDo(async (OS) => {
-    if (!OS.Notifications.isPushSupported()) { msgBox("Notifications", "This browser can't receive push notifications. On iPhone, add this app to your Home Screen first, open it from there, then try again.", "OK"); return; }
-    if (OS.Notifications.permissionNative === "denied") { msgBox("Notifications blocked", "Notifications are blocked for this site. Allow them in your browser or phone settings, then tap Turn on again.", "OK"); return; }
-    await OS.User.PushSubscription.optIn();
-    if (OS.User.PushSubscription.optedIn) { try { OS.User.addTag("username", S.me?.username || ""); } catch {} toast("Notifications turned on", "ok"); }
-    pushCheck();
-  }); },
-  bell: () => { go("notifs"); osDo(async (OS) => { if (OS.Notifications.permission === false && OS.Notifications.permissionNative === "default") await OS.Notifications.requestPermission(); }); },
   go: (v, el) => go(v, el.dataset.p ? JSON.parse(el.dataset.p) : {}),
   close: closeModal, copy: (v) => copy(v),
   support: () => window.open(S.set.support, "_blank"),
   telegram: () => window.open(S.set.telegram, "_blank"),
-  logout: async () => { try { await pushSync(false); } catch {} await A.signOut(auth); },
+  logout: async () => { await A.signOut(auth); },
   match: (v) => go("detail", { id: v }), join: (v) => joinFlow(v), room: (v) => showRoom(v),
   pool: (v) => showPool(v), parts: (v) => showParts(v), result: (v) => showResult(v),
   mode: (v) => go("matches", { modeId: v }),
@@ -862,7 +704,6 @@ async function submitAuth(e) {
       b.set(doc(db, "usernames", uname), { email, uid });
       await b.commit();
       toast("Account created", "ok");
-      window.appInstallOffer?.(true);
     }
   } catch (err) { toast(errMsg(err), "err"); }
   const b2 = $("#f_go"); if (b2) b2.disabled = false;
@@ -881,8 +722,6 @@ function errMsg(e) {
 // ===================== BOOT =====================
 function startSession(u) {
   S.u = u;
-  osDo((OS) => OS.login(u.uid));
-  pushWire();
   gUnsubs.push(onSnapshot(doc(db, "settings", "app"), (s) => { S.set = { ...DEFAULT_SETTINGS, ...(s.data() || {}) }; applyBrand(S.set); if (S.set.maintenance && S.me?.role !== "admin") maintenance(); }));
   gUnsubs.push(onSnapshot(collection(db, "modes"), (s) => { S.modes = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0)); }));
   gUnsubs.push(onSnapshot(query(collection(db, "joins"), where("uid", "==", u.uid)), (s) => {
@@ -897,7 +736,7 @@ function startSession(u) {
     else if (["profile", "wallet"].includes(S.cur.name)) render();
   }, (e) => { toast(errMsg(e), "err"); splashReady(); }));
 }
-function stopSession() { osDo((OS) => OS.logout()); gUnsubs.forEach((f) => f()); gUnsubs = []; clean(); S.u = null; S.me = null; S.joins = {}; S.noticeShown = false; S.authMode = "login"; authView(); splashReady(); }
+function stopSession() { gUnsubs.forEach((f) => f()); gUnsubs = []; clean(); S.u = null; S.me = null; S.joins = {}; S.noticeShown = false; S.authMode = "login"; authView(); splashReady(); }
 function maintenance() { splashReady(); view.innerHTML = `<div class="empty" style="padding-top:30vh"><div style="font-size:60px">🛠️</div><h2>Under Maintenance</h2><p class="muted">Please check back in a little while.</p></div>`; nav.style.display = "none"; }
 function showNotice() {
   if (S.noticeShown || !S.set.noticeEnabled || !S.set.notice) return;
@@ -917,14 +756,11 @@ if (!configured) {
 // ===================== HOME =====================
 function home() {
   setTimeout(lbShow, 0);
-  window.appInstallOffer?.(false);
-  view.innerHTML = `<div class="bar l"><h1>${esc(S.set.appName || "Arena Tour")}</h1><button class="hbell" id="bell" data-act="bell" aria-label="Notifications">${ic("bell")}<span class="dot"></span></button></div><div class="pushbar" id="pushbar"></div><div class="lbslot" style="padding-top:0"></div><div class="banners" id="bn"></div>
+  view.innerHTML = `<div class="lbslot" style="padding-top:12px"></div><div class="banners" id="bn"></div>
   <div class="card sup"><div class="ic">${supIcon(36)}</div><div class="t">Need any help?<div class="muted">24/7 Customer Support</div></div><button class="btn sm" data-act="support">Contact ›</button></div>
   <div class="sec">Free Fire</div><div class="grid2" id="modes"><div class="loader" style="grid-column:1/3">Loading…</div></div>
   <button class="fab" data-act="support">${supIcon(38)}</button>`;
   let timer;
-  pushCheck();
-  sub(onSnapshot(collection(db, "notifications"), (s) => bellBadge(s.docs), () => {}));
   sub(onSnapshot(collection(db, "banners"), (s) => {
     const items = s.docs.map((d) => d.data()).filter((b) => b.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
     const el = $("#bn"); if (!el) return;
@@ -963,7 +799,7 @@ function mcard(m, i = 0) {
 
 const medalE = (r) => (["🥇", "🥈", "🥉"][r - 1] || (r > 0 ? "#" + r : "—"));
 const sortRes = (a, b) => (a.rank || 999) - (b.rank || 999) || (b.kills || 0) - (a.kills || 0);
-const resRow = (j) => `<div class="rrow ${j.uid === S.u?.uid ? "me" : ""}"><span class="rk">${j.rank ? medalE(j.rank) : "—"}</span><span class="rn">${esc(j.ign || j.username)}${(j.team || []).length ? ` + ${esc(j.team.join(", "))}` : ""}</span><span class="rkl">${j.kills || 0} kills</span><b class="pos">${tk(j.prize)}</b></div>`;
+const resRow = (j) => `<div class="rrow ${j.uid === S.u?.uid ? "me" : ""}"><span class="rk">${j.rank ? medalE(j.rank) : "—"}</span><span class="rn">${esc(j.ign || j.username)}</span><span class="rkl">${j.kills || 0} kills</span><b class="pos">${tk(j.prize)}</b></div>`;
 
 function rcard(m, i = 0) {
   const my = S.joins[m.id] || {};
@@ -1032,7 +868,7 @@ async function showParts(id) {
   if (!S.joins[id]) return lockBox();
   const s = await getDocs(query(collection(db, "joins"), where("matchId", "==", id)));
   const arr = s.docs.map((d) => d.data());
-  modal(`${dhead(`Players (${arr.length})`)}<div>${arr.map((j, i) => `<div class="prow"><span>${i + 1}. ${esc(j.ign || j.username)}${(j.team || []).length ? `<br><small class="muted">+ ${esc(j.team.join(", "))}</small>` : ""}</span><span class="muted">@${esc(j.username)}</span></div>`).join("")}</div><button class="btn org" data-act="close">Close</button>`);
+  modal(`${dhead(`Players (${arr.length})`)}<div>${arr.map((j, i) => `<div class="prow"><span>${i + 1}. ${esc(j.ign || j.username)}</span><span class="muted">@${esc(j.username)}</span></div>`).join("")}</div><button class="btn org" data-act="close">Close</button>`);
 }
 async function showResult(id) {
   if (!S.joins[id]) return msgBox("Result locked", "Only players who joined this match can see its result.", "OK");
@@ -1040,24 +876,20 @@ async function showResult(id) {
   let arr;
   try { const s = await getDocs(query(collection(db, "joins"), where("matchId", "==", id))); arr = s.docs.map((d) => d.data()).sort(sortRes); }
   catch { arr = [S.joins[id]]; }
-  modal(`${dhead(esc(m.title))}<div>${arr.map((j) => `<div class="prow" style="${j.uid === S.u.uid ? "color:#e08a00;font-weight:700" : ""}"><span>${j.rank ? medalE(j.rank) : "—"} ${esc(j.ign || j.username)}${(j.team || []).length ? `<br><small class="muted">+ ${esc(j.team.join(", "))}</small>` : ""}</span><span>${j.kills || 0} kills • <b class="pos">${tk(j.prize)}</b></span></div>`).join("") || `<div class="empty">No results yet</div>`}</div><button class="btn org" data-act="close">Close</button>`);
+  modal(`${dhead(esc(m.title))}<div>${arr.map((j) => `<div class="prow" style="${j.uid === S.u.uid ? "color:#e08a00;font-weight:700" : ""}"><span>${j.rank ? medalE(j.rank) : "—"} ${esc(j.ign || j.username)}</span><span>${j.kills || 0} kills • <b class="pos">${tk(j.prize)}</b></span></div>`).join("") || `<div class="empty">No results yet</div>`}</div><button class="btn org" data-act="close">Close</button>`);
 }
 
 // ===================== JOIN =====================
 async function joinFlow(id) {
   const m = await getMatch(id); if (!m) return;
   if (S.joins[id]) return toast("You've already joined");
-  const fee = m.entryFee || 0, mt = String(m.type || "Solo").toLowerCase(), mates = mt === "squad" ? 3 : mt === "duo" ? 1 : 0;
+  const fee = m.entryFee || 0;
   modal(`${dhead(esc(m.title))}<div><div class="prow"><span class="muted">Entry fee</span><b>${fee ? tk(fee) : "FREE"}</b></div><div class="prow"><span class="muted">Your wallet</span><b>${tk(wallet())}</b></div></div>
-  <div class="lab">${mates ? "Your in-game name" : "Free Fire in-game name"}</div><input id="jign" maxlength="30" value="${esc(S.me?.ign || "")}" placeholder="Enter your in-game name">
-  ${mates ? `<div class="lab">${mates === 1 ? "Duo partner" : "Squad teammates"} (optional)</div><div style="display:flex;flex-direction:column;gap:10px">${Array.from({ length: mates }, (_, i) => `<input class="jmate" maxlength="30" placeholder="${mates === 1 ? "Partner's in-game name" : "Teammate " + (i + 1) + " in-game name"}">`).join("")}</div><p class="muted" style="margin-top:-4px">${mates === 1 ? "This is a Duo match. You can add your partner's name to play together in the custom room." : "This is a Squad match. You can add up to 3 teammates to play together in the custom room."} You take one slot and pay one entry fee.</p>` : ""}
+  <div class="lab">Free Fire in-game name</div><input id="jign" value="${esc(S.me?.ign || "")}" placeholder="Enter your in-game name">
   ${wallet() < fee ? `<p style="color:var(--red);font-weight:600">Not enough balance. Please add money first.</p><button class="btn org" data-act="go" data-v="deposit">Add Money</button>` : `<button class="btn green" id="jgo">Confirm &amp; Join</button>`}<button class="btn soft" data-act="close">Cancel</button>`);
   const go_ = $("#jgo"); if (!go_) return;
   go_.onclick = async () => {
     const ign = $("#jign").value.trim(); if (!ign) return toast("Enter your in-game name", "err");
-    const team = $$(".jmate").map((e) => e.value.trim()).filter(Boolean);
-    const names = [ign, ...team].map((x) => x.toLowerCase());
-    if (new Set(names).size !== names.length) return toast("Each player must have a different name", "err");
     go_.disabled = true;
     try {
       await runTransaction(db, async (tx) => {
@@ -1071,7 +903,7 @@ async function joinFlow(id) {
         const fromB = Math.min(u.balance || 0, f), fromW = f - fromB;
         tx.update(uref, { balance: (u.balance || 0) - fromB, winBalance: (u.winBalance || 0) - fromW, ign });
         tx.update(mref, { joined: (mm.joined || 0) + 1 });
-        tx.set(jref, { matchId: id, uid: S.u.uid, username: u.username, ign, team, kills: 0, rank: 0, prize: 0, fee: f, createdAt: serverTimestamp() });
+        tx.set(jref, { matchId: id, uid: S.u.uid, username: u.username, ign, kills: 0, rank: 0, prize: 0, fee: f, createdAt: serverTimestamp() });
       });
       if (fee) await addDoc(collection(db, "transactions"), { uid: S.u.uid, type: "join", amount: -fee, note: `Joined match: ${m.title}`, createdAt: serverTimestamp() });
       toast("Joined successfully", "ok"); closeModal();
@@ -1091,11 +923,16 @@ function mymatches({ t = "upcoming" } = {}) {
 }
 acts.mmtab = (v) => { S.cur.p = { t: v }; render(); };
 
-// Telegram: বট টোকেন এখন Worker এ থাকে। নিচে আপনার Worker URL বসান (শেষে / ছাড়া)
-const TG_WORKER = "https://lingering-snowflake-5ed2.freefire368401.workers.dev";
-async function tgNotify(kind, id) {
+const tgH = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+async function tgNotify(kind, d) {
   try {
-    await fetch(TG_WORKER + "/notify", { method: "POST", headers: { Authorization: "Bearer " + (await S.u.getIdToken()), "Content-Type": "application/json" }, body: JSON.stringify({ kind, id }), keepalive: true });
+    const c = (await getDoc(doc(db, "private", "telegram"))).data();
+    if (!c || !c.on || !c.token || !c.chatId) return;
+    const app = tgH(S.set.appName || "App");
+    const text = kind === "deposit"
+      ? `💰 <b>New Deposit Request</b> (${app})\n👤 User: <b>${tgH(d.username)}</b>\n💳 Method: ${tgH(d.method)}\n🧾 Trx ID: <code>${tgH(d.trx ?? d.trxId)}</code>\n💵 Amount: <b>${d.amount} TK</b>`
+      : `💸 <b>New Withdraw Request</b> (${app})\n👤 User: <b>${tgH(d.username)}</b>\n💳 Method: ${tgH(d.method)}\n📱 Number: <code>${tgH(d.number)}</code>\n💵 Amount: <b>${d.amount} TK</b>\n🏷 Fee: ${d.fee} TK → Send: <b>${d.amount - d.fee} TK</b>`;
+    await fetch(`https://api.telegram.org/bot${encodeURIComponent(c.token)}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: c.chatId, text, parse_mode: "HTML" }), keepalive: true });
   } catch (e) { console.warn("tg", e); }
 }
 function resultExpired(m) {
@@ -1152,10 +989,9 @@ function deposit(p = {}) {
       // one batch: reserving the Transaction ID fails if it was used before, so the same ID can never be used twice
       const b = writeBatch(db);
       b.set(doc(db, "trxUsed", trx), { uid: S.u.uid });
-      const rq = doc(collection(db, "deposits"));
-      b.set(rq, { uid: S.u.uid, username: S.me.username, method: m, trxId: trx, amount, status: "pending", createdAt: serverTimestamp() });
+      b.set(doc(collection(db, "deposits")), { uid: S.u.uid, username: S.me.username, method: m, trxId: trx, amount, status: "pending", createdAt: serverTimestamp() });
       await b.commit();
-      tgNotify("deposit", rq.id);
+      tgNotify("deposit", { username: S.me.username, method: m, trx, amount });
       toast("Request sent. Awaiting verification", "ok"); back();
     } catch (e) { toast((e.code || "").includes("permission") ? "This transaction ID was already used" : errMsg(e), "err"); $("#vgo").disabled = false; }
   };
@@ -1170,4 +1006,258 @@ function withdraw() {
   <p class="muted">${fee ? `Withdraw fee: ${fee}% • ` : ""}Minimum ${tk(S.set.minWithdraw)} • Only your winning balance can be withdrawn.</p>${rule("withdraw") ? `<div class="rules" style="margin:0;font-size:13px">${esc(rule("withdraw"))}</div>` : ""}<button class="btn" id="wgo">Send Request</button>
   <button class="btn soft" data-act="go" data-v="requests">${ic("clock")} My Requests</button></div>`;
   $("#wgo").onclick = async () => {
-    const amoun
+    const amount = Number($("#wa").value), number = $("#wn").value.trim(), method = $("#wm").value;
+    if (!method) return toast("Withdrawals are currently unavailable", "err");
+    if (!/^01\d{9}$/.test(number)) return toast("Enter a valid mobile number", "err");
+    if (!(amount >= S.set.minWithdraw)) return toast(`Minimum withdrawal is ${tk(S.set.minWithdraw)}`, "err");
+    if (amount > (S.me.winBalance || 0)) return toast("Not enough winning balance", "err");
+    $("#wgo").disabled = true;
+    try {
+      const b = writeBatch(db);
+      b.update(doc(db, "users", S.u.uid), { winBalance: (S.me.winBalance || 0) - amount });
+      b.set(doc(collection(db, "withdrawals")), { uid: S.u.uid, username: S.me.username, method, number, amount, fee: Math.round((amount * fee) / 100), status: "pending", createdAt: serverTimestamp() });
+      b.set(doc(collection(db, "transactions")), { uid: S.u.uid, type: "withdraw", amount: -amount, note: `Withdraw request (${method})`, createdAt: serverTimestamp() });
+      await b.commit(); tgNotify("withdraw", { username: S.me.username, method, number, amount, fee: Math.round((amount * fee) / 100) }); toast("Withdraw request sent", "ok"); back();
+    } catch (e) { toast(errMsg(e), "err"); $("#wgo").disabled = false; }
+  };
+}
+
+function requests() {
+  view.innerHTML = head("My Requests") + `<div class="list" id="ml"><div class="loader">Loading…</div></div>`;
+  Promise.all([getDocs(query(collection(db, "deposits"), where("uid", "==", S.u.uid))), getDocs(query(collection(db, "withdrawals"), where("uid", "==", S.u.uid)))]).then(([d, w]) => {
+    const all = [...d.docs.map((x) => ({ ...x.data(), k: "Deposit", sub: x.data().method + " • " + x.data().trxId })), ...w.docs.map((x) => ({ ...x.data(), k: "Withdraw", sub: x.data().method + " • " + x.data().number }))].sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+    const el = $("#ml"); if (!el) return;
+    el.innerHTML = all.length ? all.map((r) => `<div class="card tx"><div><b>${r.k} • ${tk(r.amount)}</b><div class="muted">${esc(r.sub)}<br>${fmtDT(r.createdAt)}</div></div><span class="st ${r.status}">${STATUS[r.status] || r.status}</span></div>`).join("") : `<div class="empty">No requests yet</div>`;
+  });
+}
+
+// ===================== PROFILE =====================
+function profile() {
+  const me = S.me || {};
+  const items = [["edit", "Edit Profile", "edit", "#ece8fb", "#6d4fd8"], ["award", "Leaderboard", "leaderboard", "#fff4d6", "#e0a100"], ["bell", "Notifications", "notifs", "#ffe8e3", "#e5603f"], ["gift", "Refer & Earn", "refer", "#e3f6f1", "#14b8a6"], ["book", "Terms & Rules", "terms", "#e6eefc", "#3b6fd4"], ["code", "Developer Profile", "developer", "#e1f4fb", "#0ea5e9"]];
+  view.innerHTML = head("Profile", { back: false }) + `<div class="phead">${avatarOf(me, 88)}<div style="font-size:22px;font-weight:800">${esc(me.username)}</div><div class="muted">${esc(me.email)}${me.phone ? " • " + esc(me.phone) : ""}</div></div>
+  <div class="pstats"><div class="ms"><small>Wallet</small><b style="color:#e08a00">${tk(wallet())}</b></div><div class="ms"><small>Total Won</small><b>${tk(me.totalWon)}</b></div><div class="ms"><small>Kills</small><b>${me.kills || 0}</b></div></div>
+  <div class="menu">
+  ${items.map(([i, l, r, bg, fg]) => `<button data-act="go" data-v="${r}"><span class="ic" style="background:${bg};color:${fg}">${ic(i)}</span>${l}<span class="ch">${ic("chev")}</span></button>`).join("")}
+  <button data-act="support"><span class="ic" style="background:#fdf0c9">${supIcon(26)}</span>Customer Support<span class="ch">${ic("chev")}</span></button>
+  <button data-act="telegram"><span class="ic" style="background:#e1f1fb;color:#229ed9">${ic("send")}</span>Telegram Channel<span class="ch">${ic("chev")}</span></button>
+  <button class="danger" data-act="logout"><span class="ic" style="background:#fde2e2;color:var(--red)">${ic("out")}</span>Log Out<span class="ch">${ic("chev")}</span></button></div>`;
+}
+
+function edit() {
+  const me = S.me; let av = me.avatar || 0, photo = me.photo || "";
+  view.innerHTML = head("Edit Profile") + `
+  <div class="card ep-hero">
+    <div class="ep-av"><div id="ph-pv"></div><button type="button" class="ep-cam" id="pup" aria-label="Upload photo">${ic("camera")}</button></div>
+    <div class="ep-name">${esc(me.username)}</div>
+    <div class="muted">Tap the camera to upload a photo from your gallery</div>
+    <button type="button" class="ep-rm" id="prm">Remove photo</button>
+  </div>
+  <input type="file" id="pfile" accept="image/*" style="display:none">
+  <div class="card ep-card"><div class="ep-t">Choose an avatar</div><div class="avgrid">${AVATARS.map((_, i) => avatar(i, 46).replace('class="av"', `class="av" data-act="pickav" data-v="${i}"`)).join("")}</div></div>
+  <div class="card ep-card"><div class="ep-t">Your details</div>
+    <div class="ep-f"><label>Username (used to log in)</label><div class="ep-in">${ic("edit")}<input id="eun" value="${esc(me.username || "")}" placeholder="username" autocapitalize="none" autocomplete="off"></div></div>
+    <div class="ep-f"><label>In-game name</label><div class="ep-in">${ic("game")}<input id="eign" value="${esc(me.ign || "")}" placeholder="Free Fire name"></div></div>
+    <div class="ep-f"><label>Phone (optional)</label><div class="ep-in">${ic("phone")}<input id="eph" type="tel" value="${esc(me.phone || "")}" placeholder="01XXXXXXXXX"></div></div>
+  </div>
+  <div style="height:120px"></div>
+  <div class="sticky"><button class="btn ep-save" id="esv">Save Changes</button></div>`;
+  const pv = () => { $("#ph-pv").innerHTML = avatarOf({ photo, avatar: av }, 116); $("#prm").style.display = photo ? "inline-block" : "none"; };
+  const mark = () => $$(".avgrid .av").forEach((e) => e.classList.toggle("on", !photo && +e.dataset.v === av));
+  pv(); mark();
+  acts.pickav = (v) => { av = +v; photo = ""; mark(); pv(); };
+  $("#pup").onclick = () => $("#pfile").click();
+  $("#prm").onclick = () => { photo = ""; mark(); pv(); };
+  $("#pfile").onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { photo = await readPhoto(f); mark(); pv(); toast("Photo ready. Tap Save Changes", "ok"); } catch (err) { toast(err.message, "err"); }
+  };
+  $("#esv").onclick = async () => {
+    const btn = $("#esv"), ign = $("#eign").value.trim(), phone = $("#eph").value.trim(), nu = ($("#eun").value || "").trim().toLowerCase().replace(/\s+/g, "");
+    if (phone && !/^[0-9+\-\s]{6,16}$/.test(phone)) return toast("Enter a valid phone number or leave it empty", "err");
+    if (nu !== me.username && !/^[a-z0-9_.]{3,20}$/.test(nu)) return toast("Username must be 3–20 characters: a-z, 0-9, _ or .", "err");
+    btn.disabled = true;
+    const uref = doc(db, "users", S.u.uid), pref = doc(db, "profiles", S.u.uid), failed = [];
+    if (nu !== me.username) {
+      try {
+        if ((await getDoc(doc(db, "usernames", nu))).exists()) throw new Error("This username is already taken");
+        const oldRef = doc(db, "usernames", me.username), [os, ps] = await Promise.all([getDoc(oldRef), getDoc(pref)]);
+        const b = writeBatch(db);
+        b.set(doc(db, "usernames", nu), { email: S.u.email, uid: S.u.uid });
+        if (os.exists() && os.data().uid === S.u.uid) b.delete(oldRef);
+        b.update(uref, { username: nu });
+        if (ps.exists()) b.update(pref, { username: nu }); else b.set(pref, { username: nu, avatar: av, totalWon: 0, kills: 0 });
+        await b.commit();
+        me.username = nu; toast("Username changed to " + nu, "ok");
+      } catch (e) { console.error("username", e); toast((e.code || "").includes("permission") ? "This username is not available. Try another one" : errMsg(e), "err"); btn.disabled = false; return; }
+    }
+    const commit = async (fn) => { const b = writeBatch(db); fn(b); await b.commit(); };
+    const must = async (label, fn) => { try { await commit(fn); } catch (e) { console.error(label, e); failed.push(label); } };
+    const soft = async (fn) => { try { await commit(fn); } catch (e) { console.error("profiles", e); } };
+    await must("name", (b) => b.update(uref, { ign, avatar: av }));
+    await soft((b) => b.set(pref, { avatar: av }, { merge: true }));
+    if (phone !== (me.phone || "")) await must("phone number", (b) => b.update(uref, { phone }));
+    if (photo !== (me.photo || "")) { await must("photo", (b) => b.update(uref, { photo })); await soft((b) => b.set(pref, { photo }, { merge: true })); }
+    btn.disabled = false;
+    if (!failed.length) { toast("Saved", "ok"); back(); }
+    else toast("Couldn't save your " + failed.join(" and ") + ". Please contact support", "err");
+  };
+}
+
+// ===== Leaderboard rewards: round snapshot + claim (secured by Firestore rules) =====
+const lbCfg = () => { const R = S.set?.lbReward || {}; return { on: R.enabled === true, start: Number(R.start) || 0, weeks: R.weeks === 2 ? 2 : 1, amounts: (R.amounts || []).map(Number), claimDays: Number(R.claimDays) > 0 ? Number(R.claimDays) : 2 }; };
+const lbNorm = (id, d) => ({ id, ...d, endMs: toDate(d.endAt).getTime(), untilMs: toDate(d.claimUntil).getTime(), winners: [d.w1, d.w2, d.w3].map((w, i) => ({ ...(w || {}), rank: i + 1 })).filter((w) => w.uid) });
+async function lbEnsureRound() {
+  const c = lbCfg(); if (!c.on || !c.start) return null;
+  const ms = c.weeks * 7 * 864e5, k = Math.floor((Date.now() - c.start) / ms); if (k < 1) return null;
+  const endAt = c.start + k * ms, claimUntil = endAt + c.claimDays * 864e5, id = `${c.start}_${k}`, rref = doc(db, "lbRounds", id);
+  let snap = await getDoc(rref);
+  if (!snap.exists()) {
+    if (Date.now() > claimUntil) return null;
+    const ps = await getDocs(query(collection(db, "profiles"), where("totalWon", ">", 0), orderBy("totalWon", "desc"), limit(3)));
+    const slot = (i) => { const d = ps.docs[i], amt = c.amounts[i] || 0, won = d ? Number(d.data().totalWon) || 0 : 0; return d && amt > 0 && won > 0 ? { uid: d.id, username: d.data().username || "", amount: amt, won } : { uid: "", username: "", amount: 0, won: 0 }; };
+    try { await runTransaction(db, async (t) => { if ((await t.get(rref)).exists()) return; t.set(rref, { round: k, endAt: new Date(endAt), claimUntil: new Date(claimUntil), w1: slot(0), w2: slot(1), w3: slot(2), createdAt: serverTimestamp() }); }); } catch (e) { console.warn("lbRound", e); }
+    snap = await getDoc(rref); if (!snap.exists()) return null;
+  }
+  return lbNorm(id, snap.data());
+}
+async function lbLoadMine() {
+  S.lbR = null; S.lbMine = null;
+  try {
+    const r = await lbEnsureRound(); if (!r) return;
+    const mine = r.winners.find((w) => w.uid === S.u.uid); if (!mine) return;
+    const cs = await getDoc(doc(db, "lbClaims", `${r.id}_${S.u.uid}`));
+    S.lbR = r; S.lbMine = { ...mine, claimed: cs.exists() };
+  } catch (e) { console.warn("lb", e); }
+}
+function lbClaimHtml() {
+  const r = S.lbR, m = S.lbMine; if (!r || !m) return "";
+  if (m.claimed) return `<div class="lbclaim done">✅ You claimed your ${tk(m.amount)} reward (Top ${m.rank})</div>`;
+  if (r.untilMs - Date.now() <= 0) return `<div class="lbclaim exp">⌛ Expired — your ${tk(m.amount)} reward (Top ${m.rank}) was not claimed in time</div>`;
+  return `<div class="lbclaim"><b>🎉 Congratulations! You finished #${m.rank}</b><small>Claim your ${tk(m.amount)} reward before it expires</small><span class="cd">⏳ Expires in <span data-lcd="${r.untilMs}"></span></span><button data-act="lbclaim">🎁 Claim ${tk(m.amount)}</button></div>`;
+}
+async function lbShow() {
+  if (!S.lbAt || Date.now() - S.lbAt > 60000) { S.lbAt = Date.now(); await lbLoadMine(); }
+  $$(".lbslot").forEach((e) => (e.innerHTML = lbClaimHtml()));
+  lbTick();
+}
+function lbTick() {
+  $$("[data-lcd]").forEach((e) => {
+    const d = +e.dataset.lcd - Date.now();
+    if (d <= 0) { $$(".lbslot").forEach((x) => (x.innerHTML = lbClaimHtml())); return; }
+    const dd = Math.floor(d / 864e5), hh = Math.floor(d % 864e5 / 36e5), mm = Math.floor(d % 36e5 / 6e4), ss = Math.floor(d % 6e4 / 1e3);
+    e.textContent = `${dd > 0 ? dd + "d " : ""}${hh}h ${mm}m ${ss}s`;
+  });
+}
+if (!window.__lbTick) window.__lbTick = setInterval(lbTick, 1000);
+acts.lbclaim = async (v, el) => {
+  const r = S.lbR, m = S.lbMine; if (!r || !m || m.claimed) return;
+  if (el) el.disabled = true;
+  const cid = `${r.id}_${S.u.uid}`;
+  try {
+    await runTransaction(db, async (t) => {
+      const cref = doc(db, "lbClaims", cid); if ((await t.get(cref)).exists()) throw new Error("Already claimed");
+      const rs = await t.get(doc(db, "lbRounds", r.id)); if (!rs.exists()) throw new Error("Reward not found");
+      const R = lbNorm(r.id, rs.data()); if (Date.now() > R.untilMs) throw new Error("This reward has expired");
+      const w = R.winners.find((x) => x.uid === S.u.uid); if (!w) throw new Error("You are not eligible for this reward");
+      const uref = doc(db, "users", S.u.uid), us = await t.get(uref);
+      t.set(cref, { uid: S.u.uid, username: us.data().username || "", round: r.id, amount: w.amount, createdAt: serverTimestamp() });
+      t.update(uref, { winBalance: (us.data().winBalance || 0) + w.amount, lastClaim: cid });
+      t.set(doc(db, "transactions", "reward_" + cid), { uid: S.u.uid, type: "reward", amount: w.amount, note: `Leaderboard reward — Top ${w.rank}`, ref: cid, createdAt: serverTimestamp() });
+    });
+    S.lbMine.claimed = true; $$(".lbslot").forEach((e) => (e.innerHTML = lbClaimHtml())); toast("Reward added to your winning balance 🎉", "ok");
+  } catch (e) { toast(errMsg(e), "err"); if (el) el.disabled = false; S.lbAt = 0; }
+};
+
+function leaderboard() {
+  view.innerHTML = head("Leaderboard") + `<div class="lbslot" style="margin-top:4px"></div><div id="lb"><div class="loader">Loading…</div></div>`; lbShow();
+  getDocs(query(collection(db, "profiles"), where("totalWon", ">", 0), orderBy("totalWon", "desc"), limit(100))).then((s) => {
+    const a = s.docs.map((d) => ({ id: d.id, ...d.data() })), el = $("#lb"); if (!el) return;
+    if (!a.length) return (el.innerHTML = `<div class="empty">No winners yet.<br>Play a match and win to appear here.</div>`);
+    const bd = (n) => "৳" + Math.round(Number(n || 0) * 100) / 100;
+    const RW = S.set.lbReward || {}, rwOn = RW.enabled === true, rwAmt = (r) => Number((RW.amounts || [])[r - 1]) || 0, wk = RW.weeks === 2 ? 2 : 1;
+    const RC = { 1: "#f5b81c", 2: "#b9bfd3", 3: "#d9822b" }, PH = { 1: 74, 2: 56, 3: 44 };
+    const col = (p, r) => {
+      const sz = r === 1 ? 68 : 56;
+      if (!p) return `<div class="lbx-col empty" style="--rc:${RC[r]}"><div class="lbx-av"><span class="ph" style="width:${sz}px;height:${sz}px"></span></div><div class="lbx-nm">—</div><div class="lbx-v">&nbsp;</div><div class="lbx-ped" style="height:${PH[r]}px">${r}</div></div>`;
+      return `<div class="lbx-col" style="--rc:${RC[r]}"><div class="lbx-av">${r === 1 ? `<span class="lbx-crown">👑</span>` : ""}${avatarOf(p, sz)}${rwOn && rwAmt(r) > 0 ? `<span class="lbx-rw">+${bd(rwAmt(r))}</span>` : ""}</div><div class="lbx-nm">${esc(p.username)}</div><div class="lbx-v">${bd(p.totalWon)}</div><div class="lbx-ped" style="height:${PH[r]}px">${r}</div></div>`;
+    };
+    const left = () => { const ms = wk * 7 * 864e5, st0 = Number(RW.start) || 0; if (!st0) return ""; let n = st0 + ms; if (Date.now() >= n) n = st0 + ms * (Math.floor((Date.now() - st0) / ms) + 1); const d = n - Date.now(); return `<span class="t">⏳ ${Math.floor(d / 864e5)}d ${Math.floor(d % 864e5 / 36e5)}h</span>`; };
+    const strip = rwOn && [1, 2, 3].some(rwAmt) ? `<div class="lbx-strip"><span>🏆 ${wk === 1 ? "Weekly" : "2-week"} rewards ${bd(rwAmt(1))} · ${bd(rwAmt(2))} · ${bd(rwAmt(3))}</span>${left()}</div>` : "";
+    el.innerHTML = strip + `<div class="lbx-pod">${col(a[1], 2)}${col(a[0], 1)}${col(a[2], 3)}</div><div class="lbx-list">${a.slice(3).map((p, i) => `<div class="lbx-row ${p.id === S.u.uid ? "me" : ""}"><span class="r">${i + 4}</span>${avatarOf(p, 40)}<span class="n">${esc(p.username)}</span><span class="v">${bd(p.totalWon)}</span></div>`).join("")}</div>`;
+  }).catch((e) => toast(errMsg(e), "err"));
+}
+
+function txns() {
+  view.innerHTML = head("Transactions") + `<div class="list" style="gap:12px" id="ml"><div class="loader">Loading…</div></div>`;
+  getDocs(query(collection(db, "transactions"), where("uid", "==", S.u.uid))).then((s) => {
+    const a = s.docs.map((d) => d.data()).sort((x, y) => (toDate(y.createdAt) || 0) - (toDate(x.createdAt) || 0)).slice(0, 100), el = $("#ml"); if (!el) return;
+    el.innerHTML = a.length ? a.map((t) => `<div class="card tx"><div><b>${esc(t.note)}</b><div class="muted">${fmtDT(t.createdAt)}</div></div><span class="${t.amount >= 0 ? "pos" : "neg"}">${t.amount >= 0 ? "+" : "-"}${tk(Math.abs(t.amount))}</span></div>`).join("") : `<div class="empty">No transactions yet</div>`;
+  });
+}
+
+function notifs() {
+  view.innerHTML = head("Notifications") + `<div class="list" style="gap:12px" id="ml"><div class="loader">Loading…</div></div>`;
+  getDocs(collection(db, "notifications")).then((s) => {
+    const a = s.docs.map((d) => d.data()).filter((n) => !n.to || n.to === "all" || n.to === S.u.uid).sort((x, y) => (toDate(y.createdAt) || 0) - (toDate(x.createdAt) || 0)).slice(0, 50), el = $("#ml"); if (!el) return;
+    el.innerHTML = a.length ? a.map((n) => `<div class="card"><b>${esc(n.title)}</b><p class="muted" style="margin-top:4px;white-space:pre-wrap">${esc(n.body)}</p><div class="muted" style="margin-top:6px;font-size:11px">${fmtDT(n.createdAt)}</div></div>`).join("") : `<div class="empty">No notifications</div>`;
+  });
+}
+
+function refer() {
+  if (S.set.referEnabled === false) return (view.innerHTML = head("Refer & Earn") + `<div class="empty">The referral program is currently unavailable.</div>`);
+  const code = S.me.referCode;
+  view.innerHTML = head("Refer & Earn") + `<div class="pad" style="display:flex;flex-direction:column;gap:14px;text-align:center"><div class="wcard" style="margin:0"><div style="font-size:44px">🎁</div><div style="font-size:19px;font-weight:800;margin-top:4px">Earn ${tk(S.set.referBonus)} per referral</div><div style="opacity:.85;margin-top:6px;font-size:13px">Your friend must deposit at least ${tk(S.set.referMinDeposit)} and play 1 match.</div></div>
+  <div class="card"><div class="muted">Your referral code</div><div class="sel" style="font-size:34px;letter-spacing:4px;color:#e08a00;font-weight:800;margin-top:4px">${esc(code)}</div></div><button class="btn" data-act="copy" data-v="${esc(code)}">${ic("copy")} Copy Code</button>${rule("referral") ? `<div class="rules" style="margin:0;text-align:left">${esc(rule("referral"))}</div>` : ""}</div>`;
+}
+
+function terms() {
+  const secs = [["general", "General Rules"], ["match", "Match Rules"], ["deposit", "Deposit Rules"], ["withdraw", "Withdraw Rules"], ["referral", "Referral Rules"], ["bonus", "Bonus Rules"]].filter(([k]) => rule(k));
+  view.innerHTML = head("Terms & Rules") + (secs.map(([k, l]) => `<div class="hd">${l}</div><div class="rules">${esc(rule(k))}</div>`).join("") || `<div class="empty">No rules added yet</div>`) + `<div style="height:30px"></div>`;
+}
+
+function developer() {
+  view.innerHTML = head("Developer Info") + `<div class="dev-page"><div style="padding:0 16px 24px">
+    <div class="dev-banner">
+        <div class="dev-content">
+            <div class="dev-img-wrap">
+                <img src="https://i.ibb.co.com/393jhdjN/1769292209713.jpg" alt="RONI VAI" class="dev-img">
+                <div class="dev-verified" title="Verified Developer"><i class="fas fa-check"></i></div>
+            </div>
+
+            <h2 class="dev-name">RONI VAI</h2>
+            <div class="dev-badge"><i class="fas fa-crown"></i> Elite App Developer</div>
+
+            <div class="dev-stats-grid">
+                <div class="dev-stat-box"><div class="dev-stat-val">100<span>+</span></div><div class="dev-stat-lbl">Projects</div></div>
+                <div class="dev-stat-box"><div class="dev-stat-val">100<span>%</span></div><div class="dev-stat-lbl">Secure</div></div>
+                <div class="dev-stat-box"><div class="dev-stat-val">24<span>/</span>7</div><div class="dev-stat-lbl">Support</div></div>
+            </div>
+
+            <div class="dev-desc-box bangla-text">
+                <div class="dev-desc-text">
+                    <b>প্রিমিয়াম কোয়ালিটি এবং এডভান্সড টেকনোলজি!</b> 🚀<br>
+                    আমি যেকোনো ধরনের প্রফেশনাল অ্যাপ তৈরি করতে পারি। আমার নিজের তৈরি করা <b>২টি AI অ্যাসিস্ট্যান্ট ওয়েবসাইট ও অ্যাপ</b> রয়েছে, যেখানে ক্লিক করে ভয়েসে যা বলবেন, AI অটোমেটিক সেই কাজ করে দেবে!
+                </div>
+                <ul class="dev-services">
+                    <li><i class="fas fa-gamepad"></i> E-Sports & Ludo Tournament App</li>
+                    <li><i class="fas fa-play-circle"></i> Video & Anime Streaming App</li>
+                    <li><i class="fas fa-robot"></i> Voice AI Assistant (Web Speech API)</li>
+                    <li><i class="fas fa-comments-dollar"></i> Chatting & Earning App</li>
+                    <li><i class="fas fa-calculator"></i> Advanced Calculator App</li>
+                    <li><i class="fas fa-shopping-cart"></i> E-Commerce & Business Apps</li>
+                    <li><i class="fas fa-cogs"></i> Advanced Admin Panel & Custom API</li>
+                </ul>
+            </div>
+
+            <button class="contact-btn" onclick="window.open('https://wa.me/8801600678966', '_blank')">
+                <i class="fab fa-whatsapp" style="font-size: 1.6rem;"></i> Message on WhatsApp
+            </button>
+        </div>
+    </div></div></div>`;
+}
+
+const routes = { home, matches, detail, mymatches, results, wallet: walletPage, deposit, withdraw, requests, profile, edit, leaderboard, txns, notifs, refer, terms, developer };
+</script>
+</body>
+</html>
