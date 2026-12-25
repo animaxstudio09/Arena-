@@ -970,14 +970,16 @@ function deposit(p = {}) {
   view.innerHTML = head("Deposit") + `
   <div class="pay">${Object.keys(MN).map((k) => `<button class="${k === m ? "on" : ""}" data-act="dm" data-v="${k}">${MN[k]}</button>`).join("")}</div>
   <div class="dbox ${m}"><div style="text-align:center;font-size:17px;font-weight:700">Enter payment details</div>
+  <input id="sn" type="tel" maxlength="11" placeholder="Sender number (01XXXXXXXXX)">
   <input id="trx" placeholder="Transaction ID">
   <input id="amt" type="number" inputmode="numeric" placeholder="Amount (min ${tk(S.set.minDeposit)})">
   <div class="steps"><div><i>1</i><span>Dial *247# or open the ${MN[m]} app.</span></div><div><i>2</i><span>Choose <b style="color:#ffe066">Send Money</b>.</span></div><div><i>3</i><span>Enter this number as the recipient:</span></div>
   <div class="numrow"><b>${esc(num)}</b><button data-act="copy" data-v="${esc(num)}">${ic("copy")} Copy</button></div>
-  <div><i>4</i><span>Confirm with your PIN.</span></div><div><i>5</i><span>Enter the Transaction ID and amount above, then tap VERIFY.</span></div></div></div>
+  <div><i>4</i><span>Confirm with your PIN.</span></div><div><i>5</i><span>Enter your sender number, Transaction ID and amount above, then tap VERIFY.</span></div></div></div>
   <div class="pad" style="margin-top:16px"><button class="btn" id="vgo">VERIFY</button><p class="muted" style="margin-top:10px;text-align:center">Your balance is credited after the admin verifies the payment.</p>${rule("deposit") ? `<div class="rules" style="margin:14px 0 0;font-size:13px">${esc(rule("deposit"))}</div>` : ""}</div>`;
   $("#vgo").onclick = async () => {
-    const trx = $("#trx").value.trim().toUpperCase(), amount = Number($("#amt").value);
+    const sender = $("#sn").value.trim(), trx = $("#trx").value.trim().toUpperCase(), amount = Number($("#amt").value);
+    if (!/^01\d{9}$/.test(sender)) return toast("Enter the number you sent money from", "err");
     if (trx.length < 6) return toast("Enter a valid transaction ID", "err");
     if (!(amount >= S.set.minDeposit)) return toast(`Minimum deposit is ${tk(S.set.minDeposit)}`, "err");
     if (!/^[A-Z0-9_-]+$/.test(trx)) return toast("Transaction ID can only have letters and numbers", "err");
@@ -986,7 +988,7 @@ function deposit(p = {}) {
       // one batch: reserving the Transaction ID fails if it was used before, so the same ID can never be used twice
       const b = writeBatch(db); const ref = doc(collection(db, "deposits"));
       b.set(doc(db, "trxUsed", trx), { uid: S.u.uid });
-      b.set(ref, { uid: S.u.uid, username: S.me.username, method: m, trxId: trx, amount, status: "pending", createdAt: serverTimestamp() });
+      b.set(ref, { uid: S.u.uid, username: S.me.username, method: m, sender, trxId: trx, amount, status: "pending", createdAt: serverTimestamp() });
       await b.commit();
       tgNotify("deposit", { id: ref.id, username: S.me.username, method: m, trx, amount });
       toast("Request sent. Awaiting verification", "ok"); back();
