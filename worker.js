@@ -1,4 +1,4 @@
-// Cloudflare Worker: Telegram থেকে ডিপোজিট/উইথড্র অ্যাপ্রুভ-রিজেক্ট 
+// Cloudflare Worker: Telegram থেকে ডিপোজিট/উইথড্র অ্যাপ্রুভ-রিজেক্ট
 // Secrets: BOT_TOKEN, CHAT_ID, WEBHOOK_SECRET, FIREBASE_SA
 const API_KEY = "AIzaSyDZsMSi1eFNTZbw3m_BnjzWQYvkJyMt68g"; // Firebase web key (public)
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization,Content-Type", "Access-Control-Allow-Methods": "POST,OPTIONS" };
@@ -51,7 +51,7 @@ async function notify(req, env) {
   });
   if (!d) return "skipped";
   const text = k === "d"
-    ? `💰 New Deposit\n👤 ${d.username}\n💳 ${d.method}\n🧾 Trx: ${d.trxId}\n💵 ${d.amount} TK`
+    ? `💰 New Deposit\n👤 ${d.username}\n💳 ${d.method}\n📱 Sender: ${d.sender || "নেই"}\n🧾 Trx: ${d.trxId}\n💵 ${d.amount} TK`
     : `💸 New Withdraw\n👤 ${d.username}\n💳 ${d.method}\n📱 ${d.number}\n💵 ${d.amount} TK\n🏷 Fee: ${d.fee || 0} TK → পাঠাবেন: ${d.amount - (d.fee || 0)} TK`;
   const r = await tg(env, "sendMessage", { chat_id: env.CHAT_ID, text, reply_markup: keys(k, id) });
   if (!r.ok) await transact(env, async (db) => ({ writes: [db.update(`${COL[k]}/${id}`, { tgSent: false })] }));
